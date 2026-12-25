@@ -7,3 +7,7 @@ ART Dot R8 research preview is based on ART · Duet V9, by The Crow AI, copyrigh
 `R8 + UI2 + Observatory` preserves all original R8 provenance and public Duet blob hashes, and refreshes the released derivative digests for seven Dot UI/sharing files. The host integration patch and license files are unchanged. Both server and browser practice-text allowlists remain empty in this source-only derivative; the compatible host independently configures reviewed public examples. See [CHANGELOG.md](CHANGELOG.md).
 
 `Guard fallback R5` changes five Dot Python modules and refreshes their preview digests, retaining all original R8 and upstream blob provenance. Modified files carry notices. The source derivative keeps the existing private-qualification rejection, omitted inherited reasoning probe data and empty guest Watch text allowlists. The original host integration patch remains unchanged. No private integrated-host source or test receipts are distributed.
+
+`Resume R6` changes five Dot modules (four Python, one owner UI JavaScript), refreshing their preview digests without altering original R8 provenance. The same private-qualification rejection, omitted probe data, empty Watch text allowlists and attribution are retained. No private host source, receipt or later experimental draft is included.
+
+The R6 status-reason variant updates only `chapter.py` relative to the plain R6 candidate. It differentiates generic internal pause causes without adding guest Watch output or private records. All other sanitization and source scopes remain unchanged.

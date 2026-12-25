@@ -43,18 +43,18 @@ def restore_week(L, protected, out, tick):
         row = guard_input(row)
         original = L.tok.decode(row["tokens"], skip_special_tokens=True)
         valid = M.complete_week(dict(text=original, stop=True))
-        if not valid or row["q"] in pending or row["forms"] != list(M.WEEK_FORMS):
+        if row.get("week_target") or not valid or row["q"] in pending or row["forms"] != list(M.WEEK_FORMS):
             # A legacy entry may itself be incomplete or wrongly marked broken.
             try:
                 current, = L.native.ask([row], tick)
             except ValueError as exc:
                 if str(exc)!="incomplete native answer": raise
-                raise Stop("paused: incomplete weekday guard, ungraded") from exc
-            if row.get("guard_rejected")==current["tokens"]:
+                raise Stop("paused: incomplete weekday guard, ungraded. Generation reached its limit. Review the saved guard before retrying") from exc
+            if row.get("guard_rejected")==current["tokens"] and M.week_result(current)!="fail":
                 raise Stop("paused: prior weekday target was rejected, review required")
             if M.complete_week(current):
-                row = dict(row, text=current["text"], tokens=current["tokens"])
-                for k in ("guard_policy","guard_review","guard_reader","guard_signature","guard_binding","guard_invalid"):
+                row = dict(row, hit=True, text=current["text"], tokens=current["tokens"])
+                for k in ("guard_policy","guard_review","guard_reader","guard_signature","guard_binding","guard_invalid","guard_rejected","week_target"):
                     row.pop(k,None)
                 pending = [q for q in pending if q != row["q"]]
             elif M.week_result(current) == "review":
@@ -65,7 +65,20 @@ def restore_week(L, protected, out, tick):
                                      and not row.get("guard_invalid")
                                      and all(row.get(k) for k in ("guard_binding","guard_signature","guard_reader","guard_review","guard_policy","text"))
                                      and row["guard_binding"]==approval_binding(row)):
-                raise Stop("paused: saved weekday guard has no complete approved list and needs review")
+                # Two independently observed incomplete lists. Preserve the actual
+                # answer and give the solver a separate, deterministic lesson target.
+                if M.week_result(current)!="fail" or current.get("stop") is not True:
+                    raise Stop("paused: weekday answer requires review")
+                goal = M.WEEK_FORMS[0]+"."
+                target = L.tok.encode(goal,add_special_tokens=False)
+                if not target or any(t in L.stops for t in target) or not M.complete_week(dict(text=L.tok.decode(target),stop=True)):
+                    raise Stop("paused: weekday correction could not be tokenized safely")
+                row = dict(row,text=current["text"],tokens=list(current["tokens"]),
+                           week_target=list(target),hit=False,
+                           guard_limit=max(row["guard_limit"],2*len(target)+16))
+                for k in ("guard_policy","guard_review","guard_reader","guard_signature","guard_binding","guard_invalid","guard_rejected"):
+                    row.pop(k,None)
+                if row["q"] not in pending: pending.append(row["q"])
             elif row["q"] not in pending:
                 pending.append(row["q"])
         rows[i] = dict(row, forms=list(M.WEEK_FORMS))
@@ -247,12 +260,20 @@ def main(d,attempt):
             else: RU.write_json(start, dict(protected=[], quiet=[], wait=True)); board.event("stage", "Straight to the chapter. This model has no saved list of old answers yet, so none are checked for now. Before the first repair they are asked once, and the list is kept for next time")
         S = RU.read_json(start); prot, out = S["protected"], []
         if latest:
+            status(phase="Restoring saved model changes")
             f = os.path.join(d, latest["state"]); artcore.load_state(L, f); saved = RU.read_json(os.path.join(f, "protected.json")); prot, out = saved["rows"], saved["out"]; log(f"carrying on from the last saved state of chapter {latest['chapter']}")
         if not local:
+            status(phase="Checking saved guard answers")
+            resuming_target = any(M.week_guard(x) and x.get("week_target") for x in prot)
             prot, out = restore_week(L, prot, out, tick)
+            if any(x.get("week_target") for x in prot):
+                board.event("review","Weekday list incomplete. A complete list is the repair target. Verification is pending.")
+                board.old(sum(x["q"] not in out for x in prot),len(prot))
         status(phase="reading the protected answers"); D = desk["D"] = M.Desk(L, prot, S["quiet"], log, tick, FK["family_at"], FK["trial_at"], cache=cfg["cache"]); D.base = base; D.board = board; D.voice = V; D.note = board.event; D.show = board.live; D.work = lambda w: V.work(dict(w, row=L.nb, can=D.can) if w and w.get("step") in ("size", "adjust") else w); D.out = {i for i in D.guarded if D.rows[i]["q"] in set(out)}
         if not local:
             import secrets
+            D.week_audit = resuming_target or any(x.get("week_target") for x in prot)
+            if D.week_audit and latest: D.week_parent=latest["state"]
             D.guard_session = secrets.token_hex(16)
             D.guard_revision = 0
             D.guard_receipts = {}

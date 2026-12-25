@@ -2,6 +2,13 @@
 
 Dates are UTC. Hosted releases and source-only packages are distinguished from private experiment results.
 
+## 2026-12-25 — R8 + UI2 + Observatory + Guard fallback R5 + Resume R6 with status reasons
+
+- Allow a stopped, clearly incomplete weekday guard to enter the repair loop after restoring a saved state. Keep its actual failed tokens separate from the proposed complete-list target; a proposal is not a verified answer and cannot pass final guard certification.
+- Recheck the installed native answer even when a solver screen is positive, recheck the remaining guard roster after acceptance, and retain the preceding recovery checkpoint outside normal pruning. Incomplete generation or unclear prose remains paused or subject to review.
+- Owner dashboard distinguishes restoration and saved-guard checks, displays a specific pause reason, and prefers current reported retention counts over earlier chapter aggregates. Distinct generic pause reasons distinguish missing natural stop, packet mismatch, rejected prior target, unavailable reviewers, exhausted helper budget and unusable decision. The public Watch continues to expose only its previously approved structural projection.
+- The compatible-host isolated review recorded 47 distinct synthetic tests (an independent rerun discovered 53 invocations including repeated imported cases, all passing), a Node owner-UI check and a 240-route ASGI/auth fixture. Model, solver and helper calls were mocked. No actual live resume cause, completion, real model repair, native cold qualification, full-curriculum score or speed is established by these tests.
+
 ## 2026-12-25 — R8 + UI2 + Observatory + Guard fallback R5
 
 - Strengthen the built-in weekday-list guard: a complete stopped list is accepted; incomplete pure lists and bare ranges no longer pass, while unfamiliar prose or abbreviations need whole-answer review.

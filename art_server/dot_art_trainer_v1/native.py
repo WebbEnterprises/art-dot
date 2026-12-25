@@ -125,7 +125,7 @@ def reviewed(item,r):
 
 
 def final_guard(item,r):
-    if item.get("guard_invalid"): return False
+    if item.get("guard_invalid") or item.get("week_target"): return False
     if M.week_guard(item):
         state = M.week_result(r)
         if state != "review": return state == "pass"

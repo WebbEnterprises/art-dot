@@ -329,7 +329,7 @@ class Desk:
         s.family, s.trial = at(L, family_at), at(L, trial_at); s.pick = pick; listed = set(s.family) | set(s.trial)
         if pick == "map": s.trial = list(range(L.nb)); listed |= {0, *range(3, L.nb, 4)}   # every block may be picked. States are stored at some of them, and a check starts at the nearest one before the edit
         s.scale = min(8., max(.25, L.d_in * L.d_out / (3584 * 1024)))
-        rows = [row_of(L, r, r["tokens"], quiet=False) for r in protected] + [row_of(L, r, r["tokens"], quiet=True) for r in quiet]
+        rows = [row_of(L, r, r["week_target"] if week_guard(r) and r.get("week_target") else r["tokens"], quiet=False) for r in protected] + [row_of(L, r, r["tokens"], quiet=True) for r in quiet]
         s.voice = None; s.note = lambda *a, **k: None; s.cache = cache; s.old = Bank(L, s.fast, rows, listed if cache else {0}, label="answers it must keep", spots=None if cache else sorted(listed)); s.out = set(); s.fine = None; s.at = {}; s.C = {}; s.near = None; s.last = None; s.verdicts = {}; s.checked = None; s.just = None; s.added = 0; s.recent = []; s.work = lambda d: None; s.seen, s.can = None, []; s.now = s._now(list(s.old.first)); s.spare = None; s.heard = {}; s.first = lambda: None; s.team = None; s.show = lambda rows, wins: None   # out: protected answers known to be broken, waiting for repair
 
     def _now(s, l, b=None, among=None, store=False):

@@ -76,14 +76,14 @@ def guard_readers(s):
         yield a,who,policy
 
 
-def pending_guard(s, indices):
+def pending_guard(s, indices, reason="review pending"):
     D=s.D
     D.out.update(indices)
     s.R["guard_pending"] = [D.rows[i]["q"] for i in sorted(indices)]
-    s.B.event("review","Changed answers are ungraded. Repair is paused until review.")
+    s.B.event("review","Changed answers are ungraded. "+reason+".")
     s.tally()
     s.checkpoint()
-    raise Stop("paused: changed answers pending review, ungraded")
+    raise Stop("paused: changed answers ungraded. "+reason)
 
 
 def guard_check(s, indices, native=None):
@@ -98,7 +98,7 @@ def guard_check(s, indices, native=None):
         packets=native if native is not None else s.L.native.ask(inputs,D.tick)
     except ValueError as exc:
         if str(exc)!="incomplete native answer": raise
-        pending_guard(s,ids)
+        pending_guard(s,ids,"No natural stop within the guard limit")
     readers=list(guard_readers(s))
     bad,accepted,unknown,keys=set(),{}, {},{}
     for i,r,item in zip(ids,packets,inputs,strict=True):
@@ -107,18 +107,18 @@ def guard_check(s, indices, native=None):
         if M.week_guard(row): row["forms"]=list(M.WEEK_FORMS)
         if (r.get("stop") is not True or r.get("stop_id") not in s.L.stops
                 or r["ids"]!=s.L.encode(row["q"]) or s.L.tok.decode(r["tokens"])!=r["text"]):
-            pending_guard(s,ids)
+            pending_guard(s,ids,"Guard packet did not match the prompt or stop policy")
         D.heard[i]=r
         signature=guard_signature(row,r)
         if row.get("guard_rejected")==r["tokens"]:
-            pending_guard(s,ids)
+            pending_guard(s,ids,"Previously rejected target needs review")
         if M.week_guard(row):
             result=M.week_result(r)
             if result=="fail":
                 bad.add(i)
                 continue
             if result=="pass":
-                if r["tokens"]!=row["tokens"] or row.get("guard_invalid"): accepted[i]=r
+                if r["tokens"]!=row["tokens"] or row.get("guard_invalid") or row.get("week_target"): accepted[i]=r
                 continue
         elif (not row.get("guard_invalid") and not row.get("guard_review")
               and r["tokens"]==row["tokens"] and r["text"]==s.L.tok.decode(row["tokens"])
@@ -160,11 +160,21 @@ def guard_check(s, indices, native=None):
     if pending:
         D.out.difference_update(ids)
         D.out.update(bad)
-        pending_guard(s,pending | set(accepted))
+        if any(D.rows[i].get("guard_invalid") for i in pending & bad):
+            reason="Previous target needs correction before repair"
+        elif readers and readers[0][0].counter.used >= readers[0][0].counter.limit:
+            reason="Shared helper call budget exhausted"
+        elif not any(agent.available for agent,_,_ in readers):
+            reason="No assigned grader or reviewer available"
+        else:
+            reason="Assigned reviewers returned no usable decision"
+        pending_guard(s,pending | set(accepted),reason)
     s.R.pop("guard_pending",None)
     if accepted:
         for i,r in accepted.items():
             row=D.rows[i]
+            if row.pop("week_target",None) is not None:
+                row["hit"]=True
             for k in ("guard_invalid","guard_rejected","guard_policy","guard_review","guard_reader","guard_binding"):
                 row.pop(k,None)
             row["guard_signature"]=guard_signature(row,r)
@@ -189,7 +199,7 @@ WORDINGS, MATCHING, CHECKING, HOLD_LIMIT, SPARE = 16, 6, 6, 2, A.SPARE
 DETAILS = 4     # questions from the separate things an idea's statements say, asked in place of as many wordings of its definition
 EXAM_LEAST, FOR_EXAM = 10, 3   # fewer questions than this show a score but never pass; calls an exam itself can need (writer, reviewer, grader)
 # Unused inherited reasoning probe data intentionally not distributed.
-KEEP = ("q", "forms", "rivals", "term", "cid", "tokens", "text", "long", "meaning", "guard_signature", "guard_policy", "guard_review", "guard_reader", "guard_binding", "guard_invalid", "guard_rejected", "guard_limit")
+KEEP = ("q", "forms", "rivals", "term", "cid", "tokens", "text", "long", "meaning", "guard_signature", "guard_policy", "guard_review", "guard_reader", "guard_binding", "guard_invalid", "guard_rejected", "guard_limit", "week_target")
 GO = 40   # seconds for adjusting several moved answers in one go
 ONE_TRY, TOGETHER = 300, 600   # seconds: one repair, and one lesson taught together, before it keeps the best right edit it has and goes on
 LONG_IDEA = (4, 2)   # an explanation covers more than a name does, so an idea needs fewer of them
@@ -281,7 +291,7 @@ class Chapter(One, Reading, Fair):
             s.R["prior_reviewed_state"]=name
             s.save()
         for x in os.listdir(os.path.join(s.run, "state")):
-            if "state/" + x not in (name, s.R.get("prior_reviewed_state"), (s.R.get("passed") or {}).get("state")): shutil.rmtree(os.path.join(s.run, "state", x), ignore_errors=True)
+            if "state/" + x not in (name, getattr(s.D,"week_parent",None),s.R.get("weekday_recovery_parent"), s.R.get("prior_reviewed_state"), (s.R.get("passed") or {}).get("state")): shutil.rmtree(os.path.join(s.run, "state", x), ignore_errors=True)
 
     def item(s, cid, q):
         c = s.by[cid]; e = next((e for e in s.R.get("eased", {}).get(cid, ()) if isinstance(e, dict) and e["q"] == q and e.get("forms")), None)
@@ -567,7 +577,16 @@ class Chapter(One, Reading, Fair):
     def recheck(s):
         """Which protected answers are wrong now. The leads are those of the weights on the desk, so only the ones that lost are asked again."""
         if hasattr(s.D, "guard_session"):
-            return guard_check(s, set(s.D.out) | {i for i in s.D.guarded if s.D.now[i] <= 0})
+            D=s.D
+            suspects = set(D.out) | {i for i in D.guarded if D.now[i] <= 0 or D.rows[i].get("week_target")}
+            bad = guard_check(s, suspects)
+            if getattr(D,"week_audit",False) and not any(D.rows[i].get("week_target") for i in D.guarded):
+                # Only the installed native packet can clear the proposed target.
+                # Verify the entire remaining roster at these same weights.
+                D.out = bad
+                bad |= guard_check(s,set(D.guarded)-suspects)
+                D.week_audit=False
+            return bad
         look = [i for i in s.D.guarded if s.D.now[i] <= 0]; bad = set(s.D._really(look))
         for i in look:   # still right, in other words than before: those words get read too
             if i not in bad and not M.score(s.D.heard[i], s.D.rows[i])["exact"]: s.wait(dict(s.D.rows[i], text=s.D.heard[i]["text"], stop=s.D.heard[i]["stop"], tokens=s.D.heard[i]["tokens"]))
@@ -692,7 +711,7 @@ class Chapter(One, Reading, Fair):
         except BaseException as exc:
             s.R["exams"][-1]["interrupted"]=True
             if isinstance(exc,ValueError) and str(exc)=="incomplete native answer" and hasattr(s.D,"guard_session"):
-                pending_guard(s,s.D.guarded)
+                pending_guard(s,s.D.guarded,"No natural stop during the exam")
             s.save()
             raise
 
@@ -702,9 +721,14 @@ class Chapter(One, Reading, Fair):
 
     # ---------- the chapter ----------
     def run_all(s):
-        if hasattr(s.D, "guard_session") and (s.D.out or s.R.get("guard_pending")):
+        if getattr(s.D,"week_parent",None):
+            s.R.setdefault("weekday_recovery_parent",s.D.week_parent)
+        elif s.R.get("weekday_recovery_parent"):
+            s.D.week_parent=s.R["weekday_recovery_parent"]
+        if hasattr(s.D, "guard_session") and (s.D.out or s.R.get("guard_pending") or getattr(s.D,"week_audit",False)):
             s.D.out.update(i for i in s.D.guarded if s.D.rows[i]["q"] in s.R.get("guard_pending", ()))
             s.D.out = s.recheck()
+            s.tally()
         R_ = s.R; s.failed, s.edits = {}, 0   # a new start may search again
         if "was_out" not in R_: R_["was_out"] = [s.D.rows[i]["q"] for i in sorted(s.D.out)] if s.n > 1 and R_["stage"] == "write" else []   # an old answer an earlier subject couldn't bring back is still worked on and counted, but doesn't hold this subject back
         if (R_["status"] == "open" or R_["status"] == "passed" and R_.get("more_to_do")) and s.cfg.get("more", 0) > R_.get("more", 0): mine = R_.get("left_out", R_["carried"]); R_.pop("last_pass", None); R_.pop("end", None); R_["was_out"] = [q for q in (s.D.rows[i]["q"] for i in sorted(s.D.out)) if q in R_["was_out"] or q not in mine]; R_.update(status="running", more=s.cfg["more"], note=None, holding=0, lost_was=None, more_to_do=False); s.save()   # Resume was pressed after a lesson that hadn't passed

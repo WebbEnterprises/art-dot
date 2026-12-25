@@ -18,6 +18,12 @@ A built-in weekday-list guard now distinguishes a complete stopped list from a b
 
 This is a narrow change to changed guard review. The inherited hit criterion still applies to historical non-weekday fixed-question admission; unchanged legacy non-weekday guards may retain prior token evidence without new judgment. It does not retroactively validate their semantics. The 36 compatible-host synthetic checks and isolated ASGI/auth fixture used doubles, not actual model inference, providers, real tensor re-seating or cold qualification. These are source-review results, not live model outcomes.
 
+## Resuming an incomplete guard
+
+The R6 source changes distinguish the actual failed weekday response from a separately proposed complete-list repair target on restore. A proposed target cannot satisfy final native guard verification. The repaired installed response must be checked, the remaining roster rechecked and the preceding recovery checkpoint preserved. Unclear or unfinished generation remains pending. The owner dashboard reports the restoration/checking phase, specific generic pause reasons (natural-stop limit, invalid packet, rejected target, unavailable reviewer or exhausted helper budget) and current reported retention; guest Watch sharing does not add private answer or status text.
+
+An isolated compatible-host synthetic replay exercised this resume path, with 47 distinct synthetic tests (an independent rerun discovered 53 invocations including repeated imported cases, all passing), an owner UI fixture and a 240-route ASGI/auth fixture. The helper, solver and model were mocked. It establishes neither the cause of a real paused run nor the success of its repair. No actual live run, model inference or cold certification was performed in that fixture. This is a source-only update, not a claim of live qualification.
+
 ## Local review only
 
 Python 3.12 and Node 24 are the tested review environment. No package installation or model is needed to run the included publication-policy, Watch structural and guard policy source fixtures or syntax checks:

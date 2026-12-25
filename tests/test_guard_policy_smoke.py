@@ -6,6 +6,7 @@ does not test actual Chapter/Desk integration or model output.
 import ast
 import re
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]/'art_server/dot_art_trainer_v1'
@@ -25,7 +26,7 @@ def extract(file, names, globals_):
 
 M = extract('method.py', {'WEEK_Q','_WEEK','_WEEK_ORDERS','WEEK_FORMS',
                           'week_guard','complete_week','week_result'}, {'re':re})
-N = extract('native.py', {'guard_input'}, {})
+N = extract('native.py', {'guard_input','final_guard'}, {'M':SimpleNamespace(week_guard=M['week_guard'],week_result=M['week_result'])})
 
 class GuardPolicyFixture(unittest.TestCase):
     def test_list_policy(self):
@@ -44,6 +45,15 @@ class GuardPolicyFixture(unittest.TestCase):
         self.assertFalse(M['week_guard'](dict(row,cid='other')))
         self.assertFalse(M['week_guard'](dict(row,long=80)))
         self.assertFalse(M['week_guard'](dict(row,rivals=['different'])))
+    def test_pending_proposal_cannot_certify(self):
+        row={'q':M['WEEK_Q'],'cid':'fixed','week_target':[1,2]}
+        complete={'text':', '.join(M['_WEEK']),'stop':True}
+        self.assertFalse(N['final_guard'](row,complete))
+        row.pop('week_target')
+        self.assertTrue(N['final_guard'](row,complete))
+        row['guard_invalid']=True
+        self.assertFalse(N['final_guard'](row,complete))
+
     def test_budget_not_new_completion(self):
         row={'tokens':list(range(28))}
         new=N['guard_input'](row)
