@@ -1,3 +1,4 @@
+# Modified for ART Dot R8 research preview from ART Duet V9; see UPSTREAM.md.
 """Where a missed answer needs its change: the map of every block, then the real edit at the few it points to.
 
 One way back through the model reads what every weight of every block does to the lead of each losing word over the words that beat it. From that each block gets
@@ -84,7 +85,7 @@ class All:
                 def f(m, i, o): X[b] = i[0].detach(); Z[b] = torch.zeros_like(o, requires_grad=True); return o + Z[b]
                 return f
             with torch.enable_grad(), s.D.fast(), M.hooked([(L.dp(b), tap(b)) for b in range(lo, L.nb)]):
-                h = s.one.run(n, lo); m, top = s.one.lead(h, n, rivals); P = s.one.pos[n]; lg = L.logits_of(h[P["k"], P["p"]].detach()).float(); low = m[:, 0].detach(); s.D.words(s.one, n, low, "edit")
+                h = s.one.run(n, lo); m, top, lg = s.one.lead_scores(h, n, rivals); P = s.one.pos[n]; lg = lg.float(); low = m[:, 0].detach(); s.D.words(s.one, n, low, "edit")
                 for a in range(len(low)): w = (j[int(P["k"][a])], int(P["t"][a])); s.ranks[w] = (int((lg[a] > lg[a, P["y"][a]]).sum()) + 1, float(low[a]))
                 for t in range(int(P["t"].max()) + 1):
                     for r in range(rivals):
@@ -104,7 +105,7 @@ class All:
             with s.D.fast(): out = s._run(n, E)
             P = s.one.pos[n]
             for b, h in out.items():
-                ld = s.one.lead(h, n)[0][:, 0]; lg = s.L.logits_of(h[P["k"], P["p"]]).float()
+                ld, _, lg = s.one.lead_scores(h, n); ld = ld[:, 0]; lg = lg.float()
                 for a in range(len(ld)): low[b] = min(low[b], float(ld[a])); w = (j[int(P["k"][a])], int(P["t"][a])); full[(b, *w)] = ({v: float(lg[a, v]) for v in s.want.get(w, ())}, int(P["y"][a]))
         return low, full
 

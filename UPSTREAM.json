@@ -24,10 +24,10 @@
     {
       "path": "art_server/dot_art_trainer_v1/allblocks.py",
       "r8_sha256": "0d2e702f0efabdaa307738c7f4c24e5972a1001c0bf1635a8bd09c13d9ff47d0",
-      "preview_sha256": "0d2e702f0efabdaa307738c7f4c24e5972a1001c0bf1635a8bd09c13d9ff47d0",
+      "preview_sha256": "96e4aeb7903b61e0c6dffd925c7184c175a40d95e428454f7b6f6ce0e72ed0a1",
       "public_duet_base_blob": "39728a3a17a39b25aaf79ff726a47052b6bd2cf5",
-      "exact_public_blob": true,
-      "classification": "unchanged Apache-2.0 V9 file"
+      "exact_public_blob": false,
+      "classification": "modified or new source; redistribution rights confirmed"
     },
     {
       "path": "art_server/dot_art_trainer_v1/board.py",
@@ -104,7 +104,7 @@
     {
       "path": "art_server/dot_art_trainer_v1/method.py",
       "r8_sha256": "799c479c4a10898c3600db6a1b0d8fb4e1c589c7b247c8bac8ab91634abfc54a",
-      "preview_sha256": "6bee9fceeea5fcb5acd84fe069e664dce3f76252a438cab27ccf0cbe6e874451",
+      "preview_sha256": "8c65b5259547d920157352d0fcbb400cd9447f91586adb26616c111f09d17439",
       "public_duet_base_blob": "818d9dbfa2dba3d069c0315a86c7e3f5076aa375",
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -252,5 +252,5 @@
     "art_server/web.py": "5eed95895867000ad894b092f6578cccef9b902e"
   },
   "host_patch_compatible_public_duet": false,
-  "source_release_revision": "R8 + UI2 + Observatory + Guard fallback R5 + Resume R6 with status + Native telemetry R8 (2026-12-25)"
+  "source_release_revision": "Native telemetry R8 + computation reduction (combined bounded native parity, 2026-12-25)"
 }

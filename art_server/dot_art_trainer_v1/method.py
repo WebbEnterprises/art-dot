@@ -199,15 +199,19 @@ class Bank:
         return L.dec.norm(h)
 
     def lead(s, h, n, rivals=1):
-        """How far each answer word is ahead of the strongest other word (a different way of stopping doesn't count as other)."""
+        return s.lead_scores(h, n, rivals)[:2]
+
+    def lead_scores(s, h, n, rivals=1):
+        """How far each answer word is ahead of the strongest other word (a different way of stopping doesn't count as other).
+        Also return this projection for immediate rank or cut calculations in the same batch."""
         P = s.pos[n]; x = h[P["k"], P["p"]]; lg = s.L.logits_of(x.detach()); y = P["y"][:, None]; st = torch.tensor(sorted(s.L.stops)); stop = (y == st[None]).any(1)
         o = lg.topk(rivals + len(st) + 1, 1); own = (o.indices == y) | (stop[:, None] & (o.indices[:, :, None] == st[None, None]).any(2))
         top = o.indices.gather(1, own.long().sort(dim=1, stable=True).indices[:, :rivals])   # strongest first, the answer's own word skipped
-        if not torch.is_grad_enabled(): return lg.gather(1, y) - lg.gather(1, top), top
+        if not torch.is_grad_enabled(): return lg.gather(1, y) - lg.gather(1, top), top, lg
         L = s.L; ix = torch.cat([y, top], 1); v = (L.head_w[ix] @ x[:, :, None])[:, :, 0]
         if L.head_b is not None: v = v + L.head_b[ix]
         if L.softcap: v = torch.tanh(v / L.softcap) * L.softcap
-        d = v[:, :1] - v[:, 1:]; return d + (lg.gather(1, y) - lg.gather(1, top) - d).detach(), top   # the table's own numbers, the short way back
+        d = v[:, :1] - v[:, 1:]; return d + (lg.gather(1, y) - lg.gather(1, top) - d).detach(), top, lg   # the table's own numbers, the short way back
 
     @torch.no_grad()
     def leads(s, b=None, store=False, exact=False, only=None, see=None):
@@ -939,10 +943,10 @@ class Tiny:
         the held old ones. When a cut fails, the model is read once more from the last good edit, then a smaller cut is tried. A word's line runs through
         two points that are known exactly, its lead without any edit and with this one, because a lead bends on the way."""
         ix, d = s.now; s.solved = max(getattr(s, "solved", 0), len(ix)); hb = s._hold(list(hold)) if hold else None; D_ = s.L.d_in; bent = s.C.diagonal() + s.ridge; F = None; part = .5; path = []; fresh = False
-        d = (s.p.weight - s.snap)[ix // D_, ix % D_]; good = (ix, d); s.undo(); base, need = [], []
+        r, c = ix // D_, ix % D_; d = s.p.weight[r, c] - s.snap[r, c]; good = (ix, d); s.undo(); base, need = [], []
         for n in range(len(s.fit.B)):
             P = s.fit.pos[n]
-            with torch.no_grad(), s.D.fast(): h = s.fit.run(n, s.b); lg = s.L.logits_of(h[P["k"], P["p"]]).float(); need.append(s.fit.lead(h, n)[0][:, 0] < 1.); base.append((lg, P["y"]))
+            with torch.no_grad(), s.D.fast(): h = s.fit.run(n, s.b); m, _, lg = s.fit.lead_scores(h, n); need.append(m[:, 0] < 1.); base.append((lg.float(), P["y"]))
         def works(j, e):
             s.set(j, e)
             if min(s.fit.leads(s.b)) < .3 or min(s.fit.leads(s.b, exact=True)) <= 0: return False
@@ -1016,7 +1020,7 @@ def places(D, bank, b, seen=None):
         for n, j in enumerate(bank.B):
             taps = None
             if seen is not None: seen[n] = {}; taps = {c: (lambda x, c=c, n=n: seen[n].__setitem__(c, x) or x) for c in range(b, D.L.nb)}
-            h = bank.run(n, b, taps=taps); P = bank.pos[n]; m = bank.lead(h, n)[0][:, 0]; lg = D.L.logits_of(h[P["k"], P["p"]]).float(); r = (lg > lg.gather(1, P["y"][:, None])).sum(1) + 1
+            h = bank.run(n, b, taps=taps); P = bank.pos[n]; m, _, lg = bank.lead_scores(h, n); m = m[:, 0]; lg = lg.float(); r = (lg > lg.gather(1, P["y"][:, None])).sum(1) + 1
             for a in range(len(m)): out[f"{j[int(P['k'][a])]}.{int(P['t'][a])}"] = (int(r[a]), round(float(m[a]), 2))
     return out
 

@@ -2,6 +2,15 @@
 
 Dates are UTC. Hosted releases and source-only packages are distinguished from private experiment results.
 
+## 2026-12-25 — Computation reduction (bounded combined native parity)
+
+- Compute the installed-minus-snapshot delta only at the selected coordinates in Tiny.cut instead of allocating a full subtraction matrix. Reuse the already computed within-batch head projection for immediate screen rank and cut calculations in four paths; preserve the two-value lead API and selected-row gradient expression. No cache, cross-call reuse, native decoding, grading, guard, solver acceptance, queue or Watch change.
+- Separate bounded native parity checks of each change independently selected the same block 20, identical 12 BF16 coordinates, native and cold 3/3 (two prior guards and the target), and independent fresh 0/2 in both control and candidate. No evidence of fresh learning gain.
+- Sparse-only ABBA: one full subtraction result (14,680,064 bytes) becomes a 512-byte selected subtraction result at 128 coordinates, plus the two gathers and index tensors. This is not process RSS. Full cut time was 3.130 seconds control versus 3.196 seconds candidate.
+- Projection-only ABBA: affected actual head calls 6 to 3 and affected time 0.460 to 0.247 seconds; full solver 7.752 to 7.829 seconds. A separate forced all-block diagnostic measured 50 to 25 calls and 9.105 to 7.412 seconds. Local operation reductions are not full solver or full chapter speed gains.
+- One combined real-clock hot/cold check matched four earlier reference receipts on the shared three original packets, cut decisions, same 12 BF16 coordinates in block 20 and stored deltas. It retained both old guards and target 3/3; the independent two-question panel was replayed for parity only, again 0/2. Earlier sparse baselines used different independent prompts, so only the projection baselines share that panel. Actual affected projections 6 to 3; a separate forced all-block diagnostic measured 50 to 25. Total combined run 89.57 seconds; peak RSS 6,413,916 KiB below the 6,660,000 KiB cap. No full-solver or whole-chapter speed, generalized learning or quality improvement follows from one retired case.
+- Compatible host deployed at 18:46 UTC, December 25, 2026 (`77fc841a199445bca854b9914d086d04a1ae35e4`); signed-out owner authentication and private Watch landing verified. No live training performance, new learning, full curriculum or broad parity claim. Private fixtures, model, raw replies and measurement records are not distributed.
+
 ## 2026-12-25 — Native telemetry R8
 
 - Observe the first different token of an installed singleton native guard answer only when the actual prompt and preceding winning tokens match the reference. Record native winner, reference ID/rank, strongest competitor and gap; deterministic lower-ID tie-break. Do not supply reference tokens to generation or change logits. An early actual stop may differ; an unproven reference stop is omitted. Unchanged, misaligned or incomplete packets do not produce a rank event.
