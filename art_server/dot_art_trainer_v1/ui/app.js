@@ -339,7 +339,8 @@ function panel(r) {
   const ev = ((r.board && r.board.events) || []).filter(e => e.kind !== "agent").slice(-3).reverse();
   return el("section", { class: "panel", "data-k": "panel", "aria-label": "Control panel" },
     el("ul", { class: "figs" }, figures(r).map(([k, name, val, sub, bar, tone]) => el("li", { "data-k": k }, el("button", { type: "button", "data-act": "look", "data-v": k, class: tone || null }, el("span", { class: "fname" }, name), el("b", {}, val), sub && el("small", {}, sub), bar !== null && el("progress", { max: 1, value: bar, "aria-hidden": "true" }))))),
-    ev.length > 0 && el("div", { class: "just" }, el("h4", {}, "Just now"), el("ul", {}, ev.map(e => el("li", { "data-k": "j" + e.at + e.kind + (e.q || "") + e.text }, el("time", {}, clockText(e.at)), " ", el("span", {}, e.text)))), el("button", { type: "button", class: "link", "data-act": "look", "data-v": "events" }, live7(r) ? "See everything so far" : "See everything that happened")), manyLessons && inspect());
+    manyLessons && inspect(),
+    ev.length > 0 && el("div", { class: "just" }, el("h4", {}, "Just now"), el("ul", {}, ev.map(e => el("li", { "data-k": "j" + e.at + e.kind + (e.q || "") + e.text }, el("time", {}, clockText(e.at)), " ", el("span", {}, e.text)))), el("button", { type: "button", class: "link", "data-act": "look", "data-v": "events" }, live7(r) ? "See everything so far" : "See everything that happened")));
 }
 
 // ---------- what just happened: long runs of answers fold into one line ----------

@@ -184,10 +184,10 @@
     {
       "path": "art_server/dot_art_trainer_v1/ui/app.js",
       "r8_sha256": "49277d1f5e1a2022763526765674f989cb7e7694ccde830550997ead019cfc21",
-      "preview_sha256": "b6f9544eedd06dfcb4a53e794812ab0c2db4abde0f07cc0563ec9cf33705bdb3",
+      "preview_sha256": "79cd380dfe102a5d7288e528fe9c2bca7994834ce5b3fddc7364a9b18176882e",
       "public_duet_base_blob": "565e4f36c1ed9e4dbf1690176c63481797294414",
       "exact_public_blob": false,
-      "classification": "modified source — redistribution rights confirmed; layout correction UI1"
+      "classification": "modified source — redistribution rights confirmed; layout corrections UI1 and UI2"
     },
     {
       "path": "art_server/dot_art_trainer_v1/ui/index.html",
@@ -200,10 +200,10 @@
     {
       "path": "art_server/dot_art_trainer_v1/ui/style.css",
       "r8_sha256": "823d18479b686ccd3578531a9afe4f06082cfe6e4b8b983b397d820676ef9527",
-      "preview_sha256": "ad93ebdea5124f1bd1b2a392468a6d34730e41bf7cc69c30d6b1ba94c02e0bdb",
+      "preview_sha256": "8e26d924ba2ec8965b735bc6c849e9f1ee4181cc72a19c92c26a193101600482",
       "public_duet_base_blob": "b81e0c73b96dac835d891a55dcd27a60a799ec37",
       "exact_public_blob": false,
-      "classification": "modified source — redistribution rights confirmed; layout correction UI1"
+      "classification": "modified source — redistribution rights confirmed; layout corrections UI1 and UI2"
     },
     {
       "path": "art_server/dot_art_trainer_v1/ui/watch.css",
@@ -252,5 +252,5 @@
     "art_server/web.py": "5eed95895867000ad894b092f6578cccef9b902e"
   },
   "host_patch_compatible_public_duet": false,
-  "source_release_revision": "R8 + UI1 (2026-12-25)"
+  "source_release_revision": "R8 + UI2 (2026-12-25)"
 }

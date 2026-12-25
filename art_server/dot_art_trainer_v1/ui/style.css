@@ -169,7 +169,6 @@ body .stage .words,body .stage .swap dd,body .stage .keep{overflow-wrap:anywhere
 #summaryline{font-size:13px;font-weight:650;white-space:pre-wrap;font-variant-numeric:tabular-nums}
 #currentmode{font-size:13px;color:var(--soft)}
 body .map.thin .leg.asks .cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(6px,1fr));gap:2px}
-body .map.thin .leg.asks .cell{height:12px;min-height:12px}
 body .map:not(.thin) .leg.asks .cells,body .map .leg.exam .cells{flex-wrap:wrap}
 body .map button.cell{min-width:44px;min-height:44px}
 body .buttons button{min-height:44px}

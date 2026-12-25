@@ -2,6 +2,12 @@
 
 Dates are UTC. Hosted releases and source-only packages are distinguished from private experiment results.
 
+## 2026-12-25 — R8 + UI2
+
+- Move the Inspect lesson answers control directly above the Just now activity list so it is visible beside the progress rail.
+- Restore normal responsive height for the compact lesson progress bars, while preserving the full count and unobstructed progress strip.
+- Synthetic layout and keyboard regression passed. No training logic, weight settings, sharing rules, or queue behavior changed.
+
 ## 2026-12-25 — R8 + UI1
 
 ### Changed
