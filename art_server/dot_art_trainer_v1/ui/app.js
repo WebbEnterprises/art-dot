@@ -183,7 +183,7 @@ function lessonMap(r, x, t_) {
   const slots = n => Array.from({ length: n }, (_, i) => cell(shown[i], i)), many = (sitting && sit.of) || (exams.length && exams[exams.length - 1].of) || 0;
   return el("ol", { class: "map" + (thin ? " thin" : "") + (at === 6 || inExam ? " sitting" : ""), "aria-label": "The whole lesson", "data-k": "map" },
     leg("ready", "Get ready", "", el("div", { class: "cells" }, [0, 1, 2].map(i => el("span", { class: "cell prep" + (at > i ? " knew" : live && at === i ? " here" : ""), "aria-hidden": "true" }))), at > 2, live && at <= 2),
-    leg("asks", "Questions", !L.length ? "" : asked < L.length && asked && live ? "on " + asked + " of " + L.length : ok + " of " + L.length + " accepted", el("div", { class: "cells" }, thin ? [L.map((y, i) => el("span", { class: "cell " + (CELL[y.state] || ""), "data-k": "c" + i, role:"img","aria-label":"Question "+(i+1)+", "+(MARK[y.state]?.[0] || "Waiting") })),el("button",{class:"expandMap",type:"button","data-act":"look","data-v":"right"},"Inspect lesson answers")] : L.length ? L.map(cell) : Array.from({ length: 8 }, () => el("span", { class: "cell" }))), at > 5 || (again && !live), live && at >= 3 && at <= 5 && !inExam),
+    leg("asks", "Questions", !L.length ? "" : asked < L.length && asked && live ? "on " + asked + " of " + L.length : ok + " of " + L.length + " accepted", el("div", { class: "cells" }, thin ? [L.map((y, i) => el("span", { class: "cell " + (CELL[y.state] || ""), "data-k": "c" + i, role:"img","aria-label":"Question "+(i+1)+", "+(MARK[y.state]?.[0] || "Waiting") }))] : L.length ? L.map(cell) : Array.from({ length: 8 }, () => el("span", { class: "cell" }))), at > 5 || (again && !live), live && at >= 3 && at <= 5 && !inExam),
     leg("exam", "Exam" + (again && at === 6 ? " " + (exams.length + 1) : ""), many ? (exams.length && !(at === 6 && live) ? exams[exams.length - 1].score + " of " + exams[exams.length - 1].of : "on " + Math.min(many, sit.on || mine.length + (x && !x.done ? 1 : 0)) + " of " + many) : "sealed until the end", el("div", { class: "cells" }, many ? slots(many) : Array.from({ length: 6 }, () => el("span", { class: "cell sealed" }))), c.status === "passed", live && (at === 6 || inExam)));
 }
 
@@ -333,11 +333,13 @@ function details(r) {   // the title and the body of what was pressed
 }
 const live7 = r => r.status.state === "running";
 function panel(r) {
-  if (look) { const [title, body] = details(r); return el("section", { class: "panel open", "data-k": "panel", "aria-label": title }, el("div", { class: "panel-top" }, el("button", { type: "button", "data-act": "look", "data-v": "", class: "backto", "aria-label": "Back to the numbers" }, "‹ Back"), el("h3", {}, title)), el("div", { class: "drawer", tabindex: "0", "data-k": "d" + look }, body)); }
+  const manyLessons = (r.board?.rows || []).filter(y => y.kind === "lesson").length > 16;
+  const inspect = (opened = false) => el("div", { class: "inspect-footer", "data-k": "inspect-footer" }, el("button", { type: "button", class: "link inspectMap", "data-act": "look", "data-v": opened ? "" : "right", "aria-label": opened ? "Close lesson answers" : "Inspect lesson answers" }, opened ? "Close lesson answers" : "Inspect lesson answers"));
+  if (look) { const [title, body] = details(r); return el("section", { class: "panel open", "data-k": "panel", "aria-label": title }, el("div", { class: "panel-top" }, el("button", { type: "button", "data-act": "look", "data-v": "", class: "backto", "aria-label": "Back to the numbers" }, "‹ Back"), el("h3", {}, title)), el("div", { class: "drawer", tabindex: "0", "data-k": "d" + look }, body), manyLessons && look === "right" && inspect(true)); }
   const ev = ((r.board && r.board.events) || []).filter(e => e.kind !== "agent").slice(-3).reverse();
   return el("section", { class: "panel", "data-k": "panel", "aria-label": "Control panel" },
     el("ul", { class: "figs" }, figures(r).map(([k, name, val, sub, bar, tone]) => el("li", { "data-k": k }, el("button", { type: "button", "data-act": "look", "data-v": k, class: tone || null }, el("span", { class: "fname" }, name), el("b", {}, val), sub && el("small", {}, sub), bar !== null && el("progress", { max: 1, value: bar, "aria-hidden": "true" }))))),
-    ev.length > 0 && el("div", { class: "just" }, el("h4", {}, "Just now"), el("ul", {}, ev.map(e => el("li", { "data-k": "j" + e.at + e.kind + (e.q || "") + e.text }, el("time", {}, clockText(e.at)), " ", el("span", {}, e.text)))), el("button", { type: "button", class: "link", "data-act": "look", "data-v": "events" }, live7(r) ? "See everything so far" : "See everything that happened")));
+    ev.length > 0 && el("div", { class: "just" }, el("h4", {}, "Just now"), el("ul", {}, ev.map(e => el("li", { "data-k": "j" + e.at + e.kind + (e.q || "") + e.text }, el("time", {}, clockText(e.at)), " ", el("span", {}, e.text)))), el("button", { type: "button", class: "link", "data-act": "look", "data-v": "events" }, live7(r) ? "See everything so far" : "See everything that happened")), manyLessons && inspect());
 }
 
 // ---------- what just happened: long runs of answers fold into one line ----------
@@ -491,8 +493,12 @@ function drawVersions(v) {
 }
 
 // Opening details moves the keyboard there, and closing them puts it back on the number that was pressed.
+let inspectInvoker = false;
 function showPanel(from, was) {
-  const p = $("run").querySelector(".panel"); if (!p) return; const to = look ? p.querySelector(".backto") : [...p.querySelectorAll("[data-act=look]")].find(x => x.dataset.v === was); if (to) to.focus({ preventScroll: true }); const y = p.getBoundingClientRect(); if (y.top < 0 || y.top > innerHeight - 160) p.scrollIntoView({ block: "start" });
+  const p = $("run").querySelector(".panel"); if (!p) return;
+  if (look && !was) inspectInvoker = !!(look === "right" && from?.classList.contains("inspectMap"));
+  const to = look ? p.querySelector(".backto") : (was === "right" && inspectInvoker && p.querySelector(".inspectMap[data-v=right]")) || [...p.querySelectorAll("[data-act=look]")].find(x => x.dataset.v === was);
+  if (!look) inspectInvoker = false; if (to) to.focus({ preventScroll: true }); const y = p.getBoundingClientRect(); if (y.top < 0 || y.top > innerHeight - 160) p.scrollIntoView({ block: "start" });
 }
 // One listener for the row of controls and one for the lesson, because the buttons stay and only their words change.
 async function send(id, p, d) { say(""); try { await call("/runs/" + encodeURIComponent(id) + "/" + p, d || {}); await refresh(); } catch (x) { say(x.message, "bad"); } }

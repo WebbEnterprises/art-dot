@@ -185,7 +185,7 @@ body .state.synthetic{color:#594c85}body .state.synthetic:before{animation:none;
 body .stage .proposal,body .stage .trial b{color:#754104;background:#fff0cf;border-radius:5px;padding:3px 6px;font-weight:600}
 body .stage .proposal{font-size:13px;width:fit-content;margin:3px 0}
 body .stage .trial dt{font-size:13px}
-.expandMap{grid-column:1/-1;min-height:44px;font-size:14px;color:var(--tone);background:var(--card);border:1px solid var(--line)}
+.inspect-footer{display:flex;justify-content:flex-start;padding:0 16px 6px}.inspect-footer .inspectMap{min-height:44px;font-size:14px;text-align:left;padding:4px 0;max-width:100%}.panel.open .inspect-footer{border-top:1px solid var(--line);padding:2px 0 8px;flex:0 0 auto}
 /* A working-engine acceptance is not a native verification receipt. */
 body .stage .tag.good{background:#e1ebfa;color:#234873}
 body .stage .slab.yes .words,body .stage .keep .line b{color:var(--ink)}
