@@ -1,0 +1,69 @@
+--- a/art_server/jobs.py
++++ b/art_server/jobs.py
+@@ -36,0 +37,2 @@
++                elif r.get("engine")=="dot_art_trainer_v1":
++                    RU.set_status(r["id"],state="failed",phase="Dot interrupted. Working checkpoint only.",checkpoint_only=True,certified=None)
+@@ -54 +56 @@
+-                    elif run.get("engine") in ("duet_trainer_v6","duet_trainer_v7","duet_trainer_v8","duet_trainer_v9","grokbot_art_trainer"):
++                    elif run.get("engine") in ("duet_trainer_v6","duet_trainer_v7","duet_trainer_v8","duet_trainer_v9","dot_art_trainer_v1","grokbot_art_trainer"):
+@@ -59 +61 @@
+-        queued=[r for r in reversed(RU.list_runs()) if r["status"].get("state")=="queued"]
++        queued=[r for r in reversed(RU.list_runs()) if r["status"].get("state")=="queued" and (r.get("engine")!="dot_art_trainer_v1" or os.environ.get("ART_DOT_V1")=="1")]
+@@ -61,0 +64,2 @@
++            if r.get("engine")=="dot_art_trainer_v1" and (MAX!=1 or lease_fd is None or not SUPPORTED):
++                RU.set_status(rid,state="failed",phase="Dot requires an exclusive shared queue");continue
+@@ -66 +70 @@
+-            elif r.get("engine") in ("duet_trainer_v6","duet_trainer_v7","duet_trainer_v8","duet_trainer_v9"):module="art_server."+r["engine"]+".worker"
++            elif r.get("engine") in ("duet_trainer_v6","duet_trainer_v7","duet_trainer_v8","duet_trainer_v9","dot_art_trainer_v1"):module="art_server."+r["engine"]+".worker"
+--- a/art_server/runs.py
++++ b/art_server/runs.py
+@@ -30 +30,2 @@
+-    if engine is not None and engine not in ("resident_v15", "resident_v19", "duet_trainer_v6", "duet_trainer_v7", "duet_trainer_v8", "duet_trainer_v9", "grokbot_art_trainer", "crow_nest"): raise ValueError("unknown experiment engine")
++    if engine == "dot_art_trainer_v1" and os.environ.get("ART_DOT_V1")!="1": raise ValueError("Dot ART is disabled")
++    if engine is not None and engine not in ("resident_v15", "resident_v19", "duet_trainer_v6", "duet_trainer_v7", "duet_trainer_v8", "duet_trainer_v9", "dot_art_trainer_v1", "grokbot_art_trainer", "crow_nest"): raise ValueError("unknown experiment engine")
+--- a/art_server/web.py
++++ b/art_server/web.py
+@@ -41,0 +42 @@
++_DOT_GET=frozenset()
+@@ -44,0 +46,3 @@
++    if p in _DOT_GET:
++        if req.method != "GET":return Response(status_code=405, headers={"Cache-Control":"no-store","Allow":"GET"})
++        return await call_next(req)
+@@ -530 +534,10 @@
+-    return dict(run=RU.read_json(os.path.join(d, "run.json")), status=RU.status(rid), settings=RU.read_json(os.path.join(d, "settings.json")),
++    st=RU.status(rid)
++    has_model=os.path.isdir(os.path.join(ex,"taught-model"))
++    if (RU.read_json(os.path.join(d,"run.json"),{}) or {}).get("engine")=="dot_art_trainer_v1":
++        has_model=False
++        st=dict(st,verification="unavailable")
++        if os.environ.get("ART_DOT_V1")=="1":
++            from .dot_art_trainer_v1.publication import verification
++            st["verification"]=verification(d)
++            has_model=st["verification"]=="verified"
++    return dict(run=RU.read_json(os.path.join(d, "run.json")), status=st, settings=RU.read_json(os.path.join(d, "settings.json")),
+@@ -533 +546 @@
+-                log=log, has_model=os.path.isdir(os.path.join(ex, "taught-model")),
++                log=log, has_model=has_model,
+@@ -538,0 +552,2 @@
++    if (RU.read_json(os.path.join(_rid(rid),"run.json"),{}) or {}).get("engine")=="dot_art_trainer_v1":
++        raise HTTPException(409,"Use the Dot ART owner controls.")
+@@ -555,0 +571,2 @@
++    if (RU.read_json(os.path.join(_rid(rid),"run.json"),{}) or {}).get("engine")=="dot_art_trainer_v1":
++        raise HTTPException(409,"Use the Dot ART owner controls.")
+@@ -573,0 +591,2 @@
++    if (RU.read_json(os.path.join(_rid(rid),"run.json"),{}) or {}).get("engine")=="dot_art_trainer_v1":
++        raise HTTPException(409,"Use the Dot ART owner controls.")
+@@ -584,0 +604,7 @@
++    if (RU.read_json(os.path.join(d,"run.json"),{}) or {}).get("engine")=="dot_art_trainer_v1":
++        if os.environ.get("ART_DOT_V1")!="1" or what not in ("model","results"): raise HTTPException(404)
++        from .dot_art_trainer_v1.publication import certified,report
++        if what=="results":
++            try:return JSONResponse(report(d), headers={"Cache-Control":"no-store","Content-Disposition":"attachment; filename=dot-report.json"})
++            except (OSError,ValueError,KeyError,TypeError):raise HTTPException(404)
++        if not certified(d,full=True): raise HTTPException(404)
+@@ -636,0 +663,5 @@
++if os.environ.get("ART_DOT_V1") == "1":
++    from .dot_art_trainer_v1.routes import register as register_dot_art
++    from .dot_art_trainer_v1.sharing import PUBLIC as DOT_GET
++    register_dot_art(r, _load_data)
++    _DOT_GET=frozenset(BASE+p for p in DOT_GET)

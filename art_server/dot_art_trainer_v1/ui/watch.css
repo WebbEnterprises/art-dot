@@ -1,0 +1,32 @@
+/* Modified for ART Dot R8 research preview from ART Duet V9; see UPSTREAM.md. */
+*{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#102f36;font:15px/1.4 system-ui,sans-serif}main,header{width:min(100% - 32px,988px);margin:auto}
+header,.ribbon{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:16px 0}
+header{border-bottom:1px solid #bed1cc}strong{font-size:20px;letter-spacing:-.04em}i{font-style:normal;color:#007764}small{font:bold 11px monospace;letter-spacing:.12em;color:#476267}
+.ribbon{font-size:13px;font-weight:650}section,aside,article{border-radius:15px;background:#fff;padding:18px;border:1px solid #d4e1db}
+h1,h2{margin:6px 0;line-height:1.2;letter-spacing:-.035em;font-size:clamp(19px,3vw,26px)}p{margin:0;color:#49656a}
+#bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(27px,1fr));gap:4px;margin-top:14px}#bar span{background:#edf1f0;border-radius:5px;text-align:center;line-height:32px;font-weight:700}
+#bar .right{background:#d4f1e4;color:#075441}#bar .fixed{background:#096854;color:white}#bar .missed{background:#fce4e1;color:#922d28}#bar .fixing{background:#ffe2ac;color:#703600}
+#counts,#details{display:grid;gap:8px;margin:12px 0;grid-template-columns:repeat(6,1fr)}
+article{font-size:13px;color:#476267;padding:12px}article b{display:block;color:#123438;font-size:22px;font-variant-numeric:tabular-nums}
+#details{grid-template-columns:3fr 2fr}aside{background:#10373c;color:white}aside small{color:#98e4cd}aside h2{margin:14px 0}aside p{color:#aef2d4;font-size:20px;font-weight:600}aside[hidden]+section{grid-column:1/-1}
+ol{padding:0;list-style:none;margin:8px 0 0}li{padding:5px 0;border-top:1px solid #edf2ef;font-size:14px}time{font:13px monospace;color:#49656a;margin-right:15px}footer{font-size:13px;color:#486368;padding:14px 0}
+@media(max-width:680px){#counts{grid-template-columns:repeat(3,1fr)}#details{grid-template-columns:1fr}article{padding:9px}article b{font-size:19px}.ribbon{flex-wrap:wrap}section,aside{padding:14px}}
+[hidden]{display:none!important}
+#steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:12px}#steps span{text-align:center;font:600 13px/2.4 system-ui;color:var(--soft,#425d61);border-top:3px solid var(--line,#cbdad4)}
+#steps [aria-current]{background:#123d40;color:white;border-color:#53c59f;border-radius:0 0 6px 6px}
+@media(max-width:520px){#steps{gap:2px}#steps span{font-size:11px}}
+
+:is(#signal,#state){background:#e3eeeb;color:#173f44;padding:5px 10px;border-radius:7px;font:650 13px/1.35 system-ui;font-variant-numeric:tabular-nums}
+:is(#signal,#state)[data-mode=live]{background:#d4f1e4;color:#075441}
+:is(#signal,#state)[data-mode=fixture]{background:#e9e7fe;color:#433579}
+:is(#signal,#state)[data-mode=stale]{background:#ffe2ac;color:#643500}
+:focus-visible{outline:3px solid #16816e;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#rail{appearance:none;border:0;background:#e3eeeb;height:6px;width:100%;margin:12px 0 0;accent-color:#096854;overflow:hidden;border-radius:4px}
+#rail::-webkit-progress-bar{background:#e3eeeb}#rail::-webkit-progress-value{background:#096854}
+#bar{grid-template-columns:repeat(auto-fit,minmax(23px,1fr))}
+#bar:has(span:nth-child(33)){grid-template-columns:repeat(auto-fit,minmax(15px,1fr));gap:2px}
+#bar:has(span:nth-child(33)) span{font-size:11px;line-height:19px}
+#practice{border-top:3px solid #096854}#practice p{font-size:20px;font-weight:600;color:#aef2d4}
+#journal time{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.ribbon{flex-wrap:wrap;padding-block:10px}section,aside{padding:14px}article{padding:9px}.ribbon span{font-size:12px}#details>*{min-width:0}}

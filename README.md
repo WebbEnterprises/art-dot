@@ -1,0 +1,29 @@
+# ART Dot V1 R8 — integration research preview
+
+A CPU-oriented ART teaching control layer derived from Duet V9, with native unassisted generation, separate hot and cold verification, a checkpoint publication gate and owner-controlled, read-only watch projection.
+
+**Not a standalone server, not a production release, and not a qualified full chapter.** The compatible-host R8 snapshot passed isolated UI/authentication fixtures. A separate earlier one-edit experiment changed 12 BF16 coordinates and reproduced three native responses after reload. These limited checks are not evidence of full-chapter performance, and the stripped package does not reproduce that model experiment. Actual chapter qualification remains incomplete and recovery is ongoing. No verified speed improvement, full-model success, external provider calls, charge or deployment is claimed here. No model outputs, sealed tests, training curriculum, checkpoints, screenshots or logs are distributed. Do not use this preview as a public model-results demo.
+
+## Local review only
+
+Python 3.12 and Node 24 are the tested review environment. No package installation or model is needed to run the included publication-policy fixture or syntax checks:
+
+```sh
+python -B -m unittest discover -s tests -v
+python -B tests/check_source.py
+node --check art_server/dot_art_trainer_v1/ui/app.js
+node --check art_server/dot_art_trainer_v1/ui/watch.js
+sha256sum -c SHA256SUMS
+```
+
+The tests use synthetic empty/integer metadata and mock only the host module. They exercise a receipt predicate and local atomic write, not inference, native quality, authenticated HTTP, real queue or feature qualification. The actual complete service verification is not rerun from this stripped preview.
+
+## Integration requirements
+
+The Dot module uses a compatible, separately authorized host's art_server engine, queue, routes, roles, data storage, auth, export, configuration and model support. The public Duet V9 source provides much inherited code but its host files differ and it lacks the required resident_v15 queue guard. The overlay cannot simply run there. Obtain the exact compatible host separately, create a new isolated test checkout and verify the three baseline Git blob IDs in UPSTREAM.json using `git hash-object`. The patch has no context deliberately, to avoid distributing unrelated host source; apply only after every hash matches, with `git apply --check --unidiff-zero integration.patch`, then `git apply --unidiff-zero integration.patch`. Never use fuzzy matching or apply on a live host. Copy the module into the isolated checkout, keep the default disabled, use an empty private data directory, disable queue/workers/providers for integration tests, and configure the exact local origin where required. The Linux host needs a vetted exclusive shared leader queue, queue_guard.py, full runtime prerequisites (PyTorch, Transformers, safetensors, tokenizers, NumPy, FastAPI and its host dependencies), owner auth and export implementation. None is installed or downloaded by this package. Do not start an additional service or real training from this preview.
+
+For actual authorized experiments keep training, protected data, receipts, keys and model checkpoints outside any Git repository. The private qualification mode is excluded and explicitly rejected; unused inherited reasoning probes are omitted and watch text pairs removed. No hidden panel or real response is included. These privacy edits change only release packaging/integration boundaries; no claim of exact runnable R8 parity or chapter result is made. Watch capability sharing is still an integration feature for independently reviewed owner-authorized aggregate practice; no live link is supplied.
+
+A working exam remains a working result. Full native unassisted cold verification and independent new-wording retention are required before claiming a model outcome. The full certification criteria, signed-in routes and publication guard refer to the compatible host and were not independently exercised here. No broad security/privacy assurance, crash recovery guarantee or production deployment approval.
+
+This approved source-only research preview is released under Apache-2.0. See LICENSE, NOTICE and UPSTREAM.md for attribution and scope. Separate model, dependency, data and compatible-host licenses are not granted here.

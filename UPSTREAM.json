@@ -1,0 +1,255 @@
+{
+  "public_upstream": "https://github.com/WebbEnterprises/art-duet",
+  "commit": "93f37ade4825079d634f9a84c2d4dd4976e0050f",
+  "tree": "dbdc2ed5a44cdc874ed12143578d8b95a2bef0f0",
+  "license": "Apache-2.0",
+  "r8_input_sha256": "610f41922260a596354742ee61f31241531ffea57c825c46222bf57c351ef100",
+  "files": [
+    {
+      "path": "art_server/dot_art_trainer_v1/__init__.py",
+      "r8_sha256": "d07af95f43a296ee8c5cfd6a8e9f9045ca8d512df1b4537a2cc5fa2ffe741342",
+      "preview_sha256": "cbbb7a456ddec7b922aee1ed26dbc5a86a4d523585bb0bffb4a738621c834e40",
+      "public_duet_base_blob": "c5de5b81b96aebad088501ad63e5ae8867a7e253",
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/agents.py",
+      "r8_sha256": "dc4e6654cd9a6f5abfe31eb694541538c02b09dc24796bc022d153c6428b5580",
+      "preview_sha256": "dc4e6654cd9a6f5abfe31eb694541538c02b09dc24796bc022d153c6428b5580",
+      "public_duet_base_blob": "99b5e18044f6cebd985f8bb27a14408e6c095c29",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/allblocks.py",
+      "r8_sha256": "0d2e702f0efabdaa307738c7f4c24e5972a1001c0bf1635a8bd09c13d9ff47d0",
+      "preview_sha256": "0d2e702f0efabdaa307738c7f4c24e5972a1001c0bf1635a8bd09c13d9ff47d0",
+      "public_duet_base_blob": "39728a3a17a39b25aaf79ff726a47052b6bd2cf5",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/board.py",
+      "r8_sha256": "45441c6f549ef788d8fce6a73ef6f7236a6a4583dd0b9a174ddded86f86db780",
+      "preview_sha256": "45441c6f549ef788d8fce6a73ef6f7236a6a4583dd0b9a174ddded86f86db780",
+      "public_duet_base_blob": "71bcfb3d5f544afada10024bdef0ca32b1b8c411",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/chapter.py",
+      "r8_sha256": "96ddb08d2592e2a6d33b16c3ce4862b7e964811324efb006a8a476d96af8de90",
+      "preview_sha256": "717bdf8532c465de399134df5e7de4a5bba0ddc0f2c1da840e83203207888dbd",
+      "public_duet_base_blob": "7b03adc13d6899f32936abc28bd7a047853973a6",
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/cpu.py",
+      "r8_sha256": "74334b3cfff32808a913986990ddf30e4167d9a343492de20dd681ea4a4b38c8",
+      "preview_sha256": "74334b3cfff32808a913986990ddf30e4167d9a343492de20dd681ea4a4b38c8",
+      "public_duet_base_blob": "6fa96a2472b38160bec2429fab9c86c31c4b01cb",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/fair.py",
+      "r8_sha256": "954654c6b24a0b4accc7152f49af0f870f519eb9b8fe501e78dcd041965c42a4",
+      "preview_sha256": "954654c6b24a0b4accc7152f49af0f870f519eb9b8fe501e78dcd041965c42a4",
+      "public_duet_base_blob": "a7b7c3e4ebdb14fd58ca666395a7d8c9f13d8c05",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/forks.py",
+      "r8_sha256": "da67669d1264e821bd976dcdc1c4a0323c8a93da3ad6aed827252547b073b855",
+      "preview_sha256": "8d7daa73240e8cd6a355937657c3c3e11723976c2d21d6015ac75481f475f551",
+      "public_duet_base_blob": "31ebdbef2148ff050239d5cfe4a1416dd4270600",
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/hot.py",
+      "r8_sha256": "94422fa5839ae29a770af105aec668891bd8f62f97a93e3b9f0893e4aac5a1a9",
+      "preview_sha256": "f75e1c039dbaa1738d3ae02b814e2dc28fca3ec86209dddca2a39f42f4a5d527",
+      "public_duet_base_blob": null,
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/integrity.py",
+      "r8_sha256": "97ec3cccc8bcadcf192aea74022a8fedd6f1dc988ebaa934814e5498c16a4bf8",
+      "preview_sha256": "ca232a7b39ed2b401a687653a8c96cca1fbfea0a3ddb202414dee624795cf515",
+      "public_duet_base_blob": null,
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/library.py",
+      "r8_sha256": "ae68d7b84379175c0c33bea0b6af8e444966ef8a7545b8f394e5686ef81592c0",
+      "preview_sha256": "71ffd42185b9f57960bf89989dfbc667c85ee71b73386cf5cd85271ae9cfa2f5",
+      "public_duet_base_blob": "3c9d02f7221addfe8fc6777e9298eef0d905a155",
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/longer.py",
+      "r8_sha256": "1216635fe3230a88f3654fc943c06c28783a4cee512e21071771decf5dec2149",
+      "preview_sha256": "1216635fe3230a88f3654fc943c06c28783a4cee512e21071771decf5dec2149",
+      "public_duet_base_blob": "cf38dab8eb650a0ad0aef84b3e0d2df8feb7b95d",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/method.py",
+      "r8_sha256": "799c479c4a10898c3600db6a1b0d8fb4e1c589c7b247c8bac8ab91634abfc54a",
+      "preview_sha256": "799c479c4a10898c3600db6a1b0d8fb4e1c589c7b247c8bac8ab91634abfc54a",
+      "public_duet_base_blob": "818d9dbfa2dba3d069c0315a86c7e3f5076aa375",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/native.py",
+      "r8_sha256": "6c1d75c5cc9de0f59f1a45f506918ca1df081e48a8c41144790e8a3c2a35575a",
+      "preview_sha256": "efa51178843eea124aa16c431c5f1f014f0914117a5e623e02c16cccc8b65cbc",
+      "public_duet_base_blob": null,
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/one.py",
+      "r8_sha256": "3c38697b455df7137dccd55dc69dae46a190be71b8dcbf36746939b1186ae980",
+      "preview_sha256": "3c38697b455df7137dccd55dc69dae46a190be71b8dcbf36746939b1186ae980",
+      "public_duet_base_blob": "3db7c01a24d7e6500f3a882440e1e294beb840fd",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/phase.py",
+      "r8_sha256": "1f3d8b2e1ced2ad4ea3c16465b61647e8a6c4551ab0cc6e213eacbfe2d30391c",
+      "preview_sha256": "f098a1fb1be145029bd68dd3e774ca2bccd67e9f5da173982da91aae9a7aaafa",
+      "public_duet_base_blob": null,
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/publication.py",
+      "r8_sha256": "3d65c9a5df8a297179c42f41478633381e19e27f21d5f1142934a3999f1922a8",
+      "preview_sha256": "d4a5a7995bf23d6bcd9de273527c0e8a4736ee1a4737c0c76e9f09e3aa0fb25b",
+      "public_duet_base_blob": null,
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/reading.py",
+      "r8_sha256": "be9244a4eeff22e0869c52151bc15e635b71eb7aa95b199f4f41409417dce258",
+      "preview_sha256": "be9244a4eeff22e0869c52151bc15e635b71eb7aa95b199f4f41409417dce258",
+      "public_duet_base_blob": "e1510c99f1fb355719f598138478dcc22f71d4f4",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/routes.py",
+      "r8_sha256": "15bc1b416d05b8f14ee46781e089ee5cd82479daf0bfd88ffeb0bf981e96fbdc",
+      "preview_sha256": "9acc368f01f08a9602247a1c930436affe6f9abe70a61e4100988bee0af68240",
+      "public_duet_base_blob": "82c519085a521c16828649194edcf44da1eef077",
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/settings.py",
+      "r8_sha256": "2a9997a990bb82505d380a5200fc9704729321c54ddd2f9989edb83fc6086e96",
+      "preview_sha256": "2a9997a990bb82505d380a5200fc9704729321c54ddd2f9989edb83fc6086e96",
+      "public_duet_base_blob": "25caae9512697a4e673c72b06a3bab5260977a32",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/sharing.py",
+      "r8_sha256": "c7b5763213cd5710571d861de57b38661b4444b6034ee150406d39a84839bdce",
+      "preview_sha256": "bfef4aa5bdaebb84acfc376af69ef423ba39a07b86c68f59c350a1fda956aa8e",
+      "public_duet_base_blob": null,
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/timing.py",
+      "r8_sha256": "ea872a8f785c082259fa1ceb9776fbbf462ba29ead1967c067ab5cb416e8b538",
+      "preview_sha256": "ea872a8f785c082259fa1ceb9776fbbf462ba29ead1967c067ab5cb416e8b538",
+      "public_duet_base_blob": "3c9591d07832508215b54496dfef8988bd681bfe",
+      "exact_public_blob": true,
+      "classification": "unchanged Apache-2.0 V9 file"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/ui/app.js",
+      "r8_sha256": "49277d1f5e1a2022763526765674f989cb7e7694ccde830550997ead019cfc21",
+      "preview_sha256": "34616d12214f29a285d464ad01bcc8aa76a9fad8c23d84d43175d3a4a3134ea9",
+      "public_duet_base_blob": "565e4f36c1ed9e4dbf1690176c63481797294414",
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/ui/index.html",
+      "r8_sha256": "71fed05ccb9d03d281b43a100859d77f2655743b8660aa6bb97dc7ee90bb388d",
+      "preview_sha256": "dc5667943fc640a609bd4b63b993f16e5be91b0192f99e4c6842121419156a3d",
+      "public_duet_base_blob": "fa7d3ef7b82157198f32963b2b9aaad2158dade1",
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/ui/style.css",
+      "r8_sha256": "823d18479b686ccd3578531a9afe4f06082cfe6e4b8b983b397d820676ef9527",
+      "preview_sha256": "45ce6fe9dae62caaf6f9c95cc6d46073489dce99e8a93300a89a4743476c7feb",
+      "public_duet_base_blob": "b81e0c73b96dac835d891a55dcd27a60a799ec37",
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/ui/watch.css",
+      "r8_sha256": "46d444f6563e8c938e2f7387b2043d4df9b3a79fa33921c3ec34787a0563cd18",
+      "preview_sha256": "4589b50fe52297dc89829621ac52c888679b93a17248097c3e634184d7451391",
+      "public_duet_base_blob": null,
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/ui/watch.html",
+      "r8_sha256": "8e3d102f4bf2ac734759d46c5a3b92bf844c896d59ec9d1a4ee414df6c71cf6a",
+      "preview_sha256": "7c96d62b466c6a4a515c888d8f02062e7afeda9f594e4819028a47762e04ac8e",
+      "public_duet_base_blob": null,
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/ui/watch.js",
+      "r8_sha256": "b968ba20017322a251ccd5b2b6d392571c9343de3cebddda7b94c07a8bc892a7",
+      "preview_sha256": "120d1495563027e7476996a4c67920c5c183715004579c66c0174542b75c7873",
+      "public_duet_base_blob": null,
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/voice.py",
+      "r8_sha256": "0ed82b0a658a98c5c42983b4ba53ca7398410d73acbec0af20aaa9207681d2cb",
+      "preview_sha256": "78503fba60458943cfc46d7550dedd2d43844ad8e1fa2136a2386b682cae2edd",
+      "public_duet_base_blob": "88498d49c50840c8ff3377aeefcde6c4ab76fc7d",
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    },
+    {
+      "path": "art_server/dot_art_trainer_v1/worker.py",
+      "r8_sha256": "5e4aca24167eca808c22e70812fabfa258198105a2c266cec26ab3336f36fab0",
+      "preview_sha256": "d9cfc98431ca0bc9ece834067fa1fc75e8b1330949ca05cfdb0c633c4b45906a",
+      "public_duet_base_blob": "383a32dbcc9ceec276456d9b72942ea99f17b916",
+      "exact_public_blob": false,
+      "classification": "modified or new; redistribution rights pending"
+    }
+  ],
+  "host_baseline": {
+    "art_server/jobs.py": "9bb8d45b8d437b79656e7a9fa6ae216c79af73d6",
+    "art_server/runs.py": "bfecf19cceb649b40fa90637adf71c7ec27be395",
+    "art_server/web.py": "5eed95895867000ad894b092f6578cccef9b902e"
+  },
+  "host_patch_compatible_public_duet": false
+}

@@ -1,0 +1,12 @@
+ART Dot — by The Crow AI
+Copyright 2026 WEBB Enterprises
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+Derived from ART · Duet V9 by The Crow AI, copyright 2026 WEBB Enterprises.
+The original upstream license and NOTICE are retained unmodified in
+third_party/duet/. See UPSTREAM.md and UPSTREAM.json for attribution and
+modified file provenance.
+
+This source-only research preview does not include the compatible host,
+third-party dependencies, model checkpoints, datasets or private artifacts.
+Those materials retain their separate terms and are not licensed here.

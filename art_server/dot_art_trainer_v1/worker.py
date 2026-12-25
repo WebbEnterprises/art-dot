@@ -1,0 +1,97 @@
+# Modified for ART Dot R8 research preview from ART Duet V9; see UPSTREAM.md.
+"""Dot's queue-owned PID holds the lease while isolated model processes run in series."""
+import os,sys,subprocess,secrets,time,shutil
+from pathlib import Path
+from .. import runs as RU,jobs
+from ..resident_v15.queue_guard import file_lock
+from . import ENGINE
+from .publication import require,read,atomic,finish,sha,digest
+
+def command(d,a,mode):
+    return [sys.executable,'-B','-m',__package__+'.phase',str(d),a.name,mode,str(os.getpid())]
+
+def available():
+    return int(next(x for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:')).split()[1])
+
+def launch(d,a,mode,lease,deadline):
+    env=os.environ.copy()
+    env.update(HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',CUDA_VISIBLE_DEVICES='',ART_RUN_WORKERS='0')
+    if mode=='cold':env={k:v for k,v in env.items() if not k.startswith('ART_ROLE_')}
+    t=time.monotonic();rss=0;low=available();cap=int(env.get('DOT_CHILD_KIB','0'))
+    require(not cap or low>int(env.get('DOT_START_KIB','6500000')),'insufficient host memory')
+    with (a/(mode+'.log')).open('xb') as f:
+        proc=subprocess.Popen(command(d,a,mode),env=env,stdout=f,stderr=f,pass_fds=lease)
+        try:
+            while proc.poll() is None:
+                try:
+                    for line in Path('/proc',str(proc.pid),'status').read_text().splitlines():
+                        if line.startswith('VmHWM:'):rss=max(rss,int(line.split()[1]))
+                except (ProcessLookupError,FileNotFoundError):pass
+                low=min(low,available())
+                require(not cap or (rss<cap and low>1300000),'native memory limit')
+                require(not cap or shutil.disk_usage(d).free>750000000,'disk reserve')
+                require(time.monotonic()<deadline,'native time limit')
+                time.sleep(.2)
+        except (ValueError,OSError) as exc:
+            error=exc
+        else:error=None
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:proc.wait(5)
+                except subprocess.TimeoutExpired:proc.kill();proc.wait()
+    key='pending' if mode=='hot' else 'cold'
+    artifact=a/(key+'.json')
+    atomic(a/(mode+'-exit.json'),dict(nonce=a.name,pid=proc.pid,code=proc.returncode,elapsed=time.monotonic()-t,peak_kib=rss,low_available_kib=low,**{key:sha(artifact) if artifact.exists() else None}))
+    if error:raise error
+    require(proc.returncode==0,mode+' process failed')
+    with (a/(mode+'.log')).open('rb') as log:require(not any(b'KV-cache generation failed' in x for x in log),'decoder fallback')
+
+def control(d):
+    for flag in ('stop','pause'):
+        if (d/flag).exists():return 'stopped' if flag=='stop' else 'paused'
+
+def main(d):
+    d=Path(d).resolve();rid=d.name
+    require(os.environ.get('ART_DOT_V1')=='1' and d==Path(RU.run_dir(rid)).resolve() and read(d/'run.json')['engine']==ENGINE)
+    require(not (d/'certified.json').exists() and not (d/'export/taught-model').exists(),'immutable export already exists')
+    with file_lock(str(d/'.dot.lock'),blocking=False) as fd:
+        require(fd is not None,'Dot worker busy')
+        leader=Path(RU.root('.resident-queue-leader.lock')).resolve()
+        lease=[fd]
+        for p in Path('/proc/self/fd').iterdir():
+            try:
+                if p.resolve(strict=True)==leader:lease.append(int(p.name))
+            except OSError:pass
+        require(len(lease)>1 and jobs.MAX==1,'Dot needs an inherited shared queue lease')
+        a=d/'native'/secrets.token_hex(24);a.mkdir(mode=0o700,parents=True)
+        deadline=time.monotonic()+float(os.environ.get('DOT_WALL_SECONDS','inf'))
+        try:
+            RU.set_status(rid,state='running',pid=os.getpid(),verification='working_only',phase='Starting teaching',certified=None)
+            for mode in ('hot','cold'):
+                require(not control(d) and time.monotonic()<deadline)
+                launch(d,a,mode,tuple(lease),deadline)
+                require(not control(d))
+                if mode=='hot':
+                    if not (a/'pending.json').exists():
+                        require(RU.status(rid)['state'] in ('paused','stopped','done'),'no working checkpoint')
+                        return
+                    with jobs.transition():
+                        require(not control(d))
+                        RU.set_status(rid,state='running',verification='pending',phase='Pending cold verification',busy='Checking stored weights',checkpoint_only=True)
+            with jobs.transition():
+                require(not control(d) and time.monotonic()<deadline)
+                cert=finish(d,a)
+                weights=d/'export/taught-model/model.safetensors'
+                RU.write_json(str(d/'version.json'),dict(sha256=cert['export'].get(weights.name),bytes=weights.stat().st_size if weights.exists() else None,at=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())))
+                metrics=RU.read_json(str(d/'metrics.json'),{}) or {}
+                metrics.update(finished=True,serial={mode:read(a/(mode+'-exit.json')) for mode in ('hot','cold')})
+                RU.write_json(str(d/'metrics.json'),metrics)
+                RU.set_status(rid,state='done',verification='verified',phase='Cold verification complete',busy=None,certified=digest(cert),checkpoint_only=False)
+        except BaseException as error:
+            atomic(a/'quarantine.json',dict(nonce=a.name,reason=type(error).__name__))
+            held=control(d)
+            RU.set_status(rid,state=held or 'failed',verification='cold_failed' if not held and mode=='cold' else 'working_only',busy=None,certified=None,checkpoint_only=True,phase=(held or 'Verification incomplete')+' · working checkpoint only')
+            if not held:raise
+
+if __name__=='__main__':main(sys.argv[1])
