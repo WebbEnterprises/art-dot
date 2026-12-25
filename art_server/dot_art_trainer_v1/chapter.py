@@ -89,13 +89,17 @@ def pending_guard(s, indices, reason="review pending"):
 def guard_check(s, indices, native=None):
     """Unassisted installed packets only. No trial, normalized key or proposed text."""
     from .publication import digest
-    from .native import guard_input,guard_signature,reviewed,approval_binding
+    from .native import Native,guard_input,guard_signature,reviewed,approval_binding
     D=s.D
     ids=sorted(set(indices))
     if not ids:return set()
     inputs=[guard_input(D.rows[i]) for i in ids]
     try:
-        packets=native if native is not None else s.L.native.ask(inputs,D.tick)
+        observed=[]
+        if native is None and type(s.L.native) is Native:
+            packets=s.L.native.ask(inputs,D.tick,observations=observed)
+        else:
+            packets=native if native is not None else s.L.native.ask(inputs,D.tick)
     except ValueError as exc:
         if str(exc)!="incomplete native answer": raise
         pending_guard(s,ids,"No natural stop within the guard limit")
@@ -188,6 +192,15 @@ def guard_check(s, indices, native=None):
         D.fine=D.near=D.checked=D.just=None
         D.at={};D.C={};D.seen=None;D.spare=None
         for i in accepted:D.now[i]=D.old.first[i]
+    for i,e in zip(ids,observed):
+        if e is None: continue
+        reference="proposed list" if e["proposal"] else "prior wording"
+        stop=" (stop)" if e["eos"] else ""
+        s.B.event("native_difference",
+                  f"Native token {e['index']+1} differs from {reference}. "
+                  f"ID {e['winner']}{stop} won. Reference ID {e['target']} ranked {e['rank']:,}, "
+                  f"gap {e['gap']:+.6g} vs ID {e['rival']}. "
+                  + ("Needs repair." if i in bad else "Accepted wording."), q=D.rows[i]["q"])
     return bad
 
 

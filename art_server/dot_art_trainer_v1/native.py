@@ -37,6 +37,55 @@ class Trace(set):
         self.seen.append(t)
         return super().__contains__(t)
 
+class Difference:
+    """Observe an existing singleton projection. No hooks, extra head calls, or altered logits."""
+    def __init__(self, learner, item, ids):
+        self.owner = learner
+        self.proposal = bool(item.get("week_target"))
+        self.ref = tuple(item.get("week_target") or item.get("tokens") or ())
+        self.index = 0
+        self.valid = bool(self.ref) and item.get("ids") == ids
+        self.sample = None
+
+    def __getattr__(self, key):
+        return getattr(self.owner, key)
+
+    def logits_of(self, hidden):
+        logits = self.owner.logits_of(hidden)
+        j = self.index
+        self.index += 1
+        if self.valid and self.sample is None and j < len(self.ref):
+            # The preceding winners have all matched. No forced continuation.
+            target = self.ref[j]
+            if (logits.ndim != 2 or logits.shape[0] != 1 or type(target) is not int
+                    or not 0 <= target < logits.shape[1] or logits.shape[1]<2):
+                self.valid = False
+            elif int(logits[0].argmax()) != target:
+                self.sample = self.measure(logits[0], target, j)
+                self.valid = self.sample is not None
+        return logits
+
+    @staticmethod
+    def measure(z, target, j):
+        if not torch.isfinite(z).all(): return None
+        winner = int(z.argmax())
+        rank = 1 + int((z > z[target]).sum()) + int((z[:target] == z[target]).sum())
+        other = z.clone()
+        other[target] = -torch.inf
+        rival = int(other.argmax())
+        return dict(index=j, target=target, winner=winner, rival=rival, rank=rank,
+                    gap=float(z[target])-float(z[rival]))
+
+    def evidence(self, packet, stop_id):
+        e = self.sample
+        if not self.valid or not e or packet.get("stop") is not True: return None
+        path = tuple(packet["tokens"]) + (stop_id,)
+        j = e["index"]
+        if (len(path) != self.index or j >= len(path) or path[:j] != self.ref[:j]
+                or path[j] != e["winner"] or e["winner"] == e["target"]): return None
+        return dict(e, proposal=self.proposal, eos=(j==len(path)-1))
+
+
 class Native:
     def __init__(self,L):
         self.L=L;mod=sys.modules[type(L.layers[0]).__module__]
@@ -67,7 +116,7 @@ class Native:
                 torch.manual_seed(9218);yield
         finally:
             self.restore(self.fast);self.busy=False;self.clean()
-    def ask(self,rows,tick):
+    def ask(self,rows,tick,*,observations=None):
         L=self.L;mark(L,rows);out=[]
         with self.active():
             for item in rows:
@@ -76,10 +125,14 @@ class Native:
                 if "guard_limit" in item:
                     limit=min(limit,item["guard_limit"])
                 old=L.stops;trace=Trace(old);trace.seen=[];L.stops=trace
-                try:r=Learner._gen(L,[ids],limit,on_token=lambda _:tick())[0]
+                try:
+                    observer = Difference(L,item,ids) if observations is not None else None
+                    r=Learner._gen(observer if observer is not None else L,[ids],limit,on_token=lambda _:tick())[0]
                 finally:L.stops=old
                 require(r['stop'] is True and trace.seen[-1] in old and trace.seen[:-1]==r['tokens'] and L.tok.decode(r['tokens'])==r['text'],'incomplete native answer')
                 self.check(self.original)
+                if observer is not None:
+                    observations.append(observer.evidence(r, trace.seen[-1]))
                 out.append(dict(r,stop_id=trace.seen[-1],ids=ids,maxnew=limit))
         return out
 

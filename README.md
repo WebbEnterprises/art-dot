@@ -24,6 +24,12 @@ The R6 source changes distinguish the actual failed weekday response from a sepa
 
 An isolated compatible-host synthetic replay exercised this resume path, with 47 distinct synthetic tests (an independent rerun discovered 53 invocations including repeated imported cases, all passing), an owner UI fixture and a 240-route ASGI/auth fixture. The helper, solver and model were mocked. It establishes neither the cause of a real paused run nor the success of its repair. No actual live run, model inference or cold certification was performed in that fixture. This is a source-only update, not a claim of live qualification.
 
+## Native first-difference telemetry
+
+In owner Decisions, an installed singleton native guard check can record the first token that differs from a stored answer or explicitly proposed target, with its reference ID/rank, actual winner, competitor and logit gap. The actual encoded prompt and preceding native winners must match. The observer forwards the existing logits unchanged and does not supply reference tokens or add a second head call. Rank uses the actual deterministic lower-ID tie-break. A different wording is not a semantic verdict, and no later path is inferred. The owner journal is private; public Watch does not emit these raw records. This revision introduces no joint optimization or new cache.
+
+A bounded separate CPU checkpoint benchmark recorded 90/90 retained strict guards, 106 answers and 353/353 exact token decisions including stops across ABBA runs and cold comparison, and reproducible 16/16 controlled first differences. Mean native generation time was 148.49 seconds baseline versus 147.06 instrumented, within run variation. Independent short score was 10/12; long answers naturally stopped 4/4 but met all lexical requirements 0/4, leaving semantics unverified. No weights were edited in this comparison. No speed gain, learning gain or full-chapter qualification follows. Separate compatible-host checks passed 56 synthetic test invocations, Node owner UI fixtures and isolated 240-route ASGI/auth checks; these do not establish real training/certification. Private benchmark artifacts and raw responses are not part of this source overlay.
+
 ## Local review only
 
 Python 3.12 and Node 24 are the tested review environment. No package installation or model is needed to run the included publication-policy, Watch structural and guard policy source fixtures or syntax checks:

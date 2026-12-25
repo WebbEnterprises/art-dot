@@ -40,7 +40,7 @@
     {
       "path": "art_server/dot_art_trainer_v1/chapter.py",
       "r8_sha256": "96ddb08d2592e2a6d33b16c3ce4862b7e964811324efb006a8a476d96af8de90",
-      "preview_sha256": "a2f4fc4f306d4ef4b880b964d6c632511ade7a554e599d38bd92f0ac73274633",
+      "preview_sha256": "7f95e760378c8e97c81bb9f7e8c1701874ac179110a925dcf226a6231fd726b3",
       "public_duet_base_blob": "7b03adc13d6899f32936abc28bd7a047853973a6",
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -112,7 +112,7 @@
     {
       "path": "art_server/dot_art_trainer_v1/native.py",
       "r8_sha256": "6c1d75c5cc9de0f59f1a45f506918ca1df081e48a8c41144790e8a3c2a35575a",
-      "preview_sha256": "aa055876787992981bf57ec62bbdd5a3da2cc5f69064f047fb8b1b1e77bf9e77",
+      "preview_sha256": "c2a6fa5073d94f7ddedaa10cc2543163727990872b99b0cbd1e38d1e91c0e08b",
       "public_duet_base_blob": null,
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -184,7 +184,7 @@
     {
       "path": "art_server/dot_art_trainer_v1/ui/app.js",
       "r8_sha256": "49277d1f5e1a2022763526765674f989cb7e7694ccde830550997ead019cfc21",
-      "preview_sha256": "fe5c8478f31e1c07e6c78a3672cd5a9469b8bba4b0ec4e6ae6507dd7f6551d28",
+      "preview_sha256": "0934e9346e727314a38d106d60b985d3ae03f241bba5a991dd42a65a3a5a0ce6",
       "public_duet_base_blob": "565e4f36c1ed9e4dbf1690176c63481797294414",
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -252,5 +252,5 @@
     "art_server/web.py": "5eed95895867000ad894b092f6578cccef9b902e"
   },
   "host_patch_compatible_public_duet": false,
-  "source_release_revision": "R8 + UI2 + Observatory + Guard fallback R5 + Resume R6 with status reasons (2026-12-25)"
+  "source_release_revision": "R8 + UI2 + Observatory + Guard fallback R5 + Resume R6 with status + Native telemetry R8 (2026-12-25)"
 }

@@ -2,6 +2,14 @@
 
 Dates are UTC. Hosted releases and source-only packages are distinguished from private experiment results.
 
+## 2026-12-25 — Native telemetry R8
+
+- Observe the first different token of an installed singleton native guard answer only when the actual prompt and preceding winning tokens match the reference. Record native winner, reference ID/rank, strongest competitor and gap; deterministic lower-ID tie-break. Do not supply reference tokens to generation or change logits. An early actual stop may differ; an unproven reference stop is omitted. Unchanged, misaligned or incomplete packets do not produce a rank event.
+- Owner-only Decisions journal separates native observations from teacher-forced candidate screens, working checkpoint coordinate counts and actual grading. Different wording is not necessarily wrong. New raw token evidence and question identity are not exported by the public Watch projection. No cache, joint optimizer, solver, review policy or certification change is included.
+- On a bounded, separate pinned CPU checkpoint experiment with no model edits, 90/90 retained strict guards held. Across two baseline and two instrumented ABBA runs plus separate cold verification, 106 answers and 353/353 token decisions including stops matched. Each instrumented pass observed the same 16 controlled differences. Mean native generation times were 148.49 seconds baseline and 147.06 instrumented, within observed run variation; this is not a speed improvement claim.
+- A separately generated independent short panel scored 10/12. Four long answers stopped naturally (4/4), but none met all independent lexical requirements (0/4); semantic correctness was not established. No claim of quality improvement, new learning, long-answer qualification or full chapter completion.
+- Compatible-host review: 56 synthetic test invocations, Node owner UI fixtures and isolated 240-route ASGI/auth fixture passed. These checks are distinct from the bounded native experiment. No private proof, diagnostic panel, raw responses, model weights or checkpoints are distributed.
+
 ## 2026-12-25 — R8 + UI2 + Observatory + Guard fallback R5 + Resume R6 with status reasons
 
 - Allow a stopped, clearly incomplete weekday guard to enter the repair loop after restoring a saved state. Keep its actual failed tokens separate from the proposed complete-list target; a proposal is not a verified answer and cannot pass final guard certification.
