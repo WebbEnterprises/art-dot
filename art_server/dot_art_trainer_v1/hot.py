@@ -30,7 +30,46 @@ def weight_key(L, b):
 EVERYDAY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "everyday.json")
 
 # The three unrelated questions every lesson holds, always the same: a fact, a list and counting.
-FIXED = [dict(q="What is rain?", forms=["water", "drops of water"], term="rain"), dict(q="What are the days of the week?", forms=["Monday"], term="the days of the week"), dict(q="What are the first five numbers when you count?", forms=["1, 2, 3, 4, 5", "one, two, three, four, five"], term="counting to five")]
+FIXED = [dict(q="What is rain?", forms=["water", "drops of water"], term="rain"), dict(q=M.WEEK_Q, forms=list(M.WEEK_FORMS), term="the days of the week"), dict(q="What are the first five numbers when you count?", forms=["1, 2, 3, 4, 5", "one, two, three, four, five"], term="counting to five")]
+
+
+def restore_week(L, protected, out, tick):
+    """Upgrade only the legacy fixed key in RAM. Never train toward a range."""
+    rows, pending = list(protected), list(out)
+    for i, row in enumerate(rows):
+        if not M.week_guard(row):
+            continue
+        from .native import guard_input, reviewed, approval_binding
+        row = guard_input(row)
+        original = L.tok.decode(row["tokens"], skip_special_tokens=True)
+        valid = M.complete_week(dict(text=original, stop=True))
+        if not valid or row["q"] in pending or row["forms"] != list(M.WEEK_FORMS):
+            # A legacy entry may itself be incomplete or wrongly marked broken.
+            try:
+                current, = L.native.ask([row], tick)
+            except ValueError as exc:
+                if str(exc)!="incomplete native answer": raise
+                raise Stop("paused: incomplete weekday guard, ungraded") from exc
+            if row.get("guard_rejected")==current["tokens"]:
+                raise Stop("paused: prior weekday target was rejected, review required")
+            if M.complete_week(current):
+                row = dict(row, text=current["text"], tokens=current["tokens"])
+                for k in ("guard_policy","guard_review","guard_reader","guard_signature","guard_binding","guard_invalid"):
+                    row.pop(k,None)
+                pending = [q for q in pending if q != row["q"]]
+            elif M.week_result(current) == "review":
+                # Recheck the active policy at chapter entry, even for an existing receipt.
+                if not valid and not reviewed(row,current): row["guard_invalid"] = True
+                if row["q"] not in pending: pending.append(row["q"])
+            elif not valid and not (M.week_result(dict(text=original,stop=True))=="review"
+                                     and not row.get("guard_invalid")
+                                     and all(row.get(k) for k in ("guard_binding","guard_signature","guard_reader","guard_review","guard_policy","text"))
+                                     and row["guard_binding"]==approval_binding(row)):
+                raise Stop("paused: saved weekday guard has no complete approved list and needs review")
+            elif row["q"] not in pending:
+                pending.append(row["q"])
+        rows[i] = dict(row, forms=list(M.WEEK_FORMS))
+    return rows, pending
 
 
 def shorten(ch, k, L, fast, voice, board, every=False):
@@ -192,8 +231,13 @@ def main(d,attempt):
                 with L._duet_fast(), V.asking("know", lambda i, r: bool(M.score(r, it3[i])["hit"])): rep = L.reply_many([x["q"] for x in it3], maxnew=40)
             held = [dict(x, text=r["text"], tokens=r["tokens"], hit=True) for x, r in zip(it3, rep) if r["stop"] and M.score(r, x)["hit"]]; had = asked_before(run["model"]); have = {x["q"] for x in held}; prot = held + [x for x in had if x["q"] not in have]
             if local and (len(held)<2 or had):raise ValueError('need two unrelated exact stock controls and a clean parent')
-            RU.write_json(start, dict(protected=prot, quiet=[], asked=True)); board.old(len(prot), len(prot)); log(f"{len(held)} of 3 fixed questions right and held, with {len(prot) - len(held)} questions asked in earlier lessons")
-            board.event("stage", f"Straight to the chapter. Held from the start: {len(held)} fixed question{'' if len(held) == 1 else 's'} ({', '.join(x['term'] for x in held)})" + (f" and {len(prot) - len(held)} from earlier lessons" if len(prot) > len(held) else "") + ". Each question of this lesson joins them once it is right" if prot else "Straight to the chapter. Each question of this lesson is held once it is right")
+            if not local:
+                # Retain unresolved prose for native review without counting a pass.
+                for x,r in zip(it3,rep):
+                    if M.week_guard(x) and r["stop"] and M.week_result(r)=="review":
+                        prot.append(dict(x,text=r["text"],tokens=r["tokens"],guard_invalid=True))
+            RU.write_json(start, dict(protected=prot, quiet=[], asked=True)); board.old(sum(not x.get("guard_invalid") for x in prot), len(prot)); log(f"{len(held)} of 3 fixed questions right and held, with {len(had)} questions asked in earlier lessons")
+            board.event("stage", f"Straight to the chapter. Held from the start: {len(held)} fixed question{'' if len(held) == 1 else 's'} ({', '.join(x['term'] for x in held)})" + (f" and {len(had)} from earlier lessons" if had else "") + ". Each question of this lesson joins them once it is right" if prot else "Straight to the chapter. Each question of this lesson is held once it is right")
         if local:baseline(Path(d),L,chapters,cfg,tick)
         if not os.path.exists(start) and cfg["protect"] == "asked" and not general: three()
         if not os.path.exists(start):
@@ -204,7 +248,14 @@ def main(d,attempt):
         S = RU.read_json(start); prot, out = S["protected"], []
         if latest:
             f = os.path.join(d, latest["state"]); artcore.load_state(L, f); saved = RU.read_json(os.path.join(f, "protected.json")); prot, out = saved["rows"], saved["out"]; log(f"carrying on from the last saved state of chapter {latest['chapter']}")
+        if not local:
+            prot, out = restore_week(L, prot, out, tick)
         status(phase="reading the protected answers"); D = desk["D"] = M.Desk(L, prot, S["quiet"], log, tick, FK["family_at"], FK["trial_at"], cache=cfg["cache"]); D.base = base; D.board = board; D.voice = V; D.note = board.event; D.show = board.live; D.work = lambda w: V.work(dict(w, row=L.nb, can=D.can) if w and w.get("step") in ("size", "adjust") else w); D.out = {i for i in D.guarded if D.rows[i]["q"] in set(out)}
+        if not local:
+            import secrets
+            D.guard_session = secrets.token_hex(16)
+            D.guard_revision = 0
+            D.guard_receipts = {}
         board.d["unasked"] = bool(S.get("wait"))
         if S.get("wait"):
             def first():

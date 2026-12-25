@@ -1,3 +1,4 @@
+# Modified for ART Dot R8 research preview from ART Duet V9; see UPSTREAM.md.
 """The teaching maths of Duet's ART skill, for any model the site's Learner can load.
 
 family lesson  2 to 4 related ideas, 16 wordings each, written into three blocks together, cut to about 10,000 weights
@@ -240,9 +241,59 @@ def plain(text, forms, q=""):
     return hit
 
 
+# This built-in guard asks for a list. A day name or a range is not the answer.
+WEEK_Q = "What are the days of the week?"
+_WEEK = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+_WEEK_ORDERS = (_WEEK, _WEEK[-1:] + _WEEK[:-1])
+WEEK_FORMS = tuple(", ".join(days) for days in _WEEK_ORDERS)
+
+
+def week_guard(item):
+    return (item.get("cid") == "fixed" and item.get("q") == WEEK_Q
+            and not item.get("long") and not item.get("rivals"))
+
+
+def complete_week(rep):
+    """Recognize the whole stopped reply, including a plain or numbered list."""
+    if rep.get("stop") is not True or not isinstance(rep.get("text"), str):
+        return False
+    text = rep["text"].strip().casefold()
+    text = re.sub(r"^(?:(?:the )?(?:seven |7 )?days (?:of|in) (?:the |a )?week(?: are)?|(?:a|the) week (?:has|consists of)(?: seven days)?|here are the (?:seven |7 )?days of the week)(?:\s*:\s*|\s+)", "", text)
+    text = re.sub(r"\*\*([a-z]+)\*\*", r"\1", text).removesuffix(".").strip()
+    lines = text.splitlines()
+    if len(lines) == 7:
+        lines = [re.sub(rf"^\s*(?:[-*•]|{i}[.)])\s+", "", line) for i, line in enumerate(lines, 1)]
+        text = "\n".join(lines)
+    # Permit one conjunction only before the final day. Keep all other words.
+    text = re.sub(r"\s+and\s+([a-z]+)$", r" \1", text)
+    names = re.split(r"\s*[,;]\s*|\s+", text)
+    return len(names) == 7 and set(names) == {day.lower() for day in _WEEK}
+
+
+def week_result(rep):
+    # Unsupported sentence structure is not evidence of a factual error.
+    if complete_week(rep): return "pass"
+    if rep.get("stop") is not True: return "review"
+    text = rep["text"].strip().casefold().removesuffix(".").strip()
+    day = "(?:" + "|".join(d.lower() for d in _WEEK) + ")"
+    if re.fullmatch(day + r"\s*(?:to|through|thru|[-–—])\s*" + day, text):
+        return "fail"
+    # Only count names when the entire answer is an unambiguous list.
+    # A second mention in prose, or a list of abbreviations, needs review.
+    words = re.findall(r"\w+", text)
+    names = [word for word in words if re.fullmatch(day, word)]
+    if names and all(w in names or w == "and" for w in words) and not re.search(r"[^a-z,;\s]", text):
+        if len(names) != 7 or len(set(names)) != 7:
+            return "fail"
+    return "review"
+
+
 def score(rep, item):
     """The answer key's mark, stricter than the engine's: `sure` is false when a right name is in the reply but may mean something else.
     An explanation is never right by the key: only the very words that were read and approved are."""
+    if week_guard(item):
+        ok = complete_week(rep)
+        return dict(hit=ok, exact=ok, sure=ok)
     if item.get("long"): ok = bool(rep["stop"] and clean(rep["text"]) and clean(rep["text"]) in {clean(t) for t in item.get("right") or ()}); return dict(hit=ok, exact=ok, sure=ok)
     g = grade(rep, item["forms"], item.get("rivals", ())); g["sure"] = bool(g["exact"] or g["hit"] and plain(rep["text"], item["forms"], item["q"])); return g
 
@@ -298,6 +349,7 @@ class Desk:
 
     def reseat(s, b):
         """An old answer that now says something else, and is plainly right, is followed by its new words from here on. It would be asked again at every check otherwise. What it was approved for stays on its record."""
+        if hasattr(s, "guard_session"): return  # only a settled native packet may re-seat
         if s.just is None or s.just[0] != b or not torch.equal(s.just[1], s.L.dp(b).weight): return
         ix = [i for i, r in s.just[2].items() if s.now[i] <= 0 and r["stop"] and not s.rows[i].get("long") and score(r, s.rows[i])["sure"]]
         if not ix: return
@@ -337,6 +389,9 @@ class Desk:
     @timed("storing right answers")
     def settle_in(s, b):
         """An edit at block b (or later) was kept: carry the stored states forward."""
+        if hasattr(s, "guard_session"):
+            s.guard_revision += 1
+            s.guard_receipts.clear()
         if s.seen is not None: s.seen.edits += 1   # the word-by-word inputs kept for the block search are read again after a few of these
         c = s.checked; same = c is not None and c[0] == b and torch.equal(c[1], s.L.dp(b).weight) and s.old.accept(b)   # the full check just ran on these very weights
         if not same: l = s._now(s.old.leads(b, store=True), b, store="next")
@@ -413,6 +468,13 @@ class Desk:
 
     def held(s, i, r):
         """An old answer still counts when it is plainly right. A looser one counts only if it was already that loose when it was first approved."""
+        if week_guard(s.rows[i]):
+            return complete_week(r)
+        if hasattr(s, "guard_session"):
+            # Conservative trial screen only. A changed packet needs a settled check.
+            return (r["stop"] is True and r["tokens"] == s.rows[i]["tokens"]
+                    and r["text"] == s.L.tok.decode(r["tokens"])
+                    and not s.rows[i].get("guard_invalid"))
         v = s.verdicts.get(vkey(dict(s.rows[i], text=r["text"]))) if r["stop"] else None
         if v is not None and not score(r, s.rows[i])["exact"]: return v   # the grader read these very words
         if r["stop"] and clean(r["text"]) == clean(s.L.tok.decode(s.rows[i]["tokens"], skip_special_tokens=True)): return True   # the very answer it was held for

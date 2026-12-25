@@ -12,9 +12,15 @@ The Observatory adds a responsive anonymous lesson map, accessible filtering/sel
 
 This source derivative deliberately leaves both practice-text allowlists empty (server and client), unlike the independently reviewed compatible-host integration. The Observatory changes no training engine, queue or qualification rules. See the changelog for scope. The compatible-host Observatory is now live at the Watch link above; the signed-out landing, absent-capability response and owner login gate were checked. This is not a verification of a real rich shared run or a full curriculum chapter.
 
+## Installed guard fallback
+
+A built-in weekday-list guard now distinguishes a complete stopped list from a bare range, incomplete list or unfamiliar prose. Changed native guard responses can be reviewed by the assigned grader and, if unresolved, a distinct eligible reviewer sharing the same call budget. A review receipt is bound to exact installed response and policy evidence; incomplete, unread or uncertain responses remain pending. Reviewed alternatives can re-seat guard targets. Saved review bindings are trusted local checksums, not externally signed credentials.
+
+This is a narrow change to changed guard review. The inherited hit criterion still applies to historical non-weekday fixed-question admission; unchanged legacy non-weekday guards may retain prior token evidence without new judgment. It does not retroactively validate their semantics. The 36 compatible-host synthetic checks and isolated ASGI/auth fixture used doubles, not actual model inference, providers, real tensor re-seating or cold qualification. These are source-review results, not live model outcomes.
+
 ## Local review only
 
-Python 3.12 and Node 24 are the tested review environment. No package installation or model is needed to run the included publication-policy and Watch structural fixtures or syntax checks:
+Python 3.12 and Node 24 are the tested review environment. No package installation or model is needed to run the included publication-policy, Watch structural and guard policy source fixtures or syntax checks:
 
 ```sh
 python -B -m unittest discover -s tests -v
@@ -24,7 +30,7 @@ node --check art_server/dot_art_trainer_v1/ui/watch.js
 sha256sum -c SHA256SUMS
 ```
 
-The tests use synthetic empty/integer metadata and mock only the host module. They exercise a receipt predicate, local atomic write and Watch projection/consent boundaries using stubbed framework/host modules, not inference, native quality, authenticated HTTP, real queue or feature qualification. The actual complete service verification is not rerun from this stripped preview.
+The tests use synthetic empty/integer metadata and mock only the host module. They exercise a receipt predicate, local atomic write and Watch projection/consent boundaries using stubbed framework/host modules, and isolated pure guard-policy functions extracted from source, not inference, native quality, authenticated HTTP, real queue or feature qualification. The actual complete service verification is not rerun from this stripped preview.
 
 ## Integration requirements
 

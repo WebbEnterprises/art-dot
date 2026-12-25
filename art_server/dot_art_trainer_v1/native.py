@@ -73,6 +73,8 @@ class Native:
             for item in rows:
                 tick();self.clean();self.check(self.original)
                 ids=L.encode(item['q']);limit=self.policy['limit']-len(ids);require(limit>0)
+                if "guard_limit" in item:
+                    limit=min(limit,item["guard_limit"])
                 old=L.stops;trace=Trace(old);trace.seen=[];L.stops=trace
                 try:r=Learner._gen(L,[ids],limit,on_token=lambda _:tick())[0]
                 finally:L.stops=old
@@ -90,14 +92,54 @@ def exam(s,rows,n):
     result=[]
     for i,item in enumerate(rows):
         if i<n:s.B.sat(i+1,n)
-        packet=s.L.native.ask([item],s.D.tick)[0]
+        source = guard_input(item) if i>=n and hasattr(s.D,"guard_session") else item
+        packet=s.L.native.ask([source],s.D.tick)[0]
         result.append(dict(item,**dict(packet,**M.score(packet,item))))
     return result,[]
+
+def guard_input(item):
+    """Stable per-guard budget. Hitting it never supplies a stop or a verdict."""
+    limit = item.get("guard_limit")
+    if type(limit) is not int or limit <= 0:
+        limit = max(64, 2*len(item["tokens"])+16, int(item.get("long") or 0)+32)
+    return dict(item, guard_limit=limit)
+
+
+def guard_signature(item, packet):
+    from .publication import digest
+    return digest(["whole-guard-v4",item["q"],item["cid"],item["forms"],item.get("rivals"),
+                   item["term"],item.get("meaning"),item.get("long"),decisions([packet])])
+
+
+def approval_binding(item):
+    from .publication import digest
+    return digest(["approved-native-v4", item["guard_signature"],item["guard_policy"],
+                   item["guard_review"],item["guard_reader"],item["text"],item["tokens"]])
+
+
+def reviewed(item,r):
+    return (not item.get("guard_invalid") and item.get("tokens")==r["tokens"]
+            and item.get("text")==r["text"] and item.get("guard_signature")==guard_signature(item,r)
+            and all(item.get(k) for k in ("guard_policy","guard_review","guard_reader"))
+            and item.get("guard_binding")==approval_binding(item))
+
+
+def final_guard(item,r):
+    if item.get("guard_invalid"): return False
+    if M.week_guard(item):
+        state = M.week_result(r)
+        if state != "review": return state == "pass"
+        return reviewed(item,r)
+    if item.get("guard_review"): return reviewed(item,r)
+    return (item["tokens"]==r["tokens"] and
+            ("guard_signature" not in item or item["guard_signature"]==guard_signature(item,r)))
+
 
 def audit(d,a,L,chapters,D,tick,log,strict=False):
     n=L.native;latest=read(d/'latest.json');state=d/latest['state'];guard=read(state/'protected.json')
     require(not D.out and not guard['out'],'retention pending')
     roster=[dict(x,source='guard') for x in guard['rows']]
+    if not strict: roster=[guard_input(x) for x in roster]
     for i,ch in enumerate(chapters,1):
         rec=read(d/f'ch{i:02d}/record.json');by={c['id']:c for c in ch['concepts']}
         def add(c,q,source):
@@ -133,6 +175,9 @@ def audit(d,a,L,chapters,D,tick,log,strict=False):
     final_exam=[r for item,r in zip(roster,packets) if item['source']=='exam'][-len(e['qs']):]
     require(decisions(final_exam)==e['decision_sha'] and [r['text'] for r in final_exam]==e['replies'],'working and final exam drift')
     for item,r in zip(roster,packets):
+        if not strict and item['source']=='guard':
+            require(final_guard(item,r),'unreviewed native guard drift')
+            continue
         held=any(x['q']==item['q'] and x['tokens']==r['tokens'] and bool(x.get('long'))==bool(item.get('long')) and x['forms']==item['forms'] for x in guard['rows'])
         require((not item.get('long') and exact(r,item)) or (held and not strict),'native retention or original answer requires review')
     require(weights(L)==before and runtime(L)==n.policy)

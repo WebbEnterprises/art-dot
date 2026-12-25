@@ -40,7 +40,7 @@
     {
       "path": "art_server/dot_art_trainer_v1/chapter.py",
       "r8_sha256": "96ddb08d2592e2a6d33b16c3ce4862b7e964811324efb006a8a476d96af8de90",
-      "preview_sha256": "717bdf8532c465de399134df5e7de4a5bba0ddc0f2c1da840e83203207888dbd",
+      "preview_sha256": "3d64bb0b34b521d959ba12c1f8ceb3836a66f65c0d06beb9fdd6c48cba5eece0",
       "public_duet_base_blob": "7b03adc13d6899f32936abc28bd7a047853973a6",
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -72,7 +72,7 @@
     {
       "path": "art_server/dot_art_trainer_v1/hot.py",
       "r8_sha256": "94422fa5839ae29a770af105aec668891bd8f62f97a93e3b9f0893e4aac5a1a9",
-      "preview_sha256": "f75e1c039dbaa1738d3ae02b814e2dc28fca3ec86209dddca2a39f42f4a5d527",
+      "preview_sha256": "06c4943ba87cd9561a452a1a3d9fcc03929823185892c14266329997a78db5f2",
       "public_duet_base_blob": null,
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -104,15 +104,15 @@
     {
       "path": "art_server/dot_art_trainer_v1/method.py",
       "r8_sha256": "799c479c4a10898c3600db6a1b0d8fb4e1c589c7b247c8bac8ab91634abfc54a",
-      "preview_sha256": "799c479c4a10898c3600db6a1b0d8fb4e1c589c7b247c8bac8ab91634abfc54a",
+      "preview_sha256": "a1e36ef1c31aaa290fcf9a936e4efb167f7e8ad5e76b0ef8ef0c277490424a96",
       "public_duet_base_blob": "818d9dbfa2dba3d069c0315a86c7e3f5076aa375",
-      "exact_public_blob": true,
-      "classification": "unchanged Apache-2.0 V9 file"
+      "exact_public_blob": false,
+      "classification": "modified or new source; redistribution rights confirmed"
     },
     {
       "path": "art_server/dot_art_trainer_v1/native.py",
       "r8_sha256": "6c1d75c5cc9de0f59f1a45f506918ca1df081e48a8c41144790e8a3c2a35575a",
-      "preview_sha256": "efa51178843eea124aa16c431c5f1f014f0914117a5e623e02c16cccc8b65cbc",
+      "preview_sha256": "d5eda4c5dec4d7600319b9c5abc00a73d54c2ed809c79e9c159fb5ab232a0b2d",
       "public_duet_base_blob": null,
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -144,10 +144,10 @@
     {
       "path": "art_server/dot_art_trainer_v1/reading.py",
       "r8_sha256": "be9244a4eeff22e0869c52151bc15e635b71eb7aa95b199f4f41409417dce258",
-      "preview_sha256": "be9244a4eeff22e0869c52151bc15e635b71eb7aa95b199f4f41409417dce258",
+      "preview_sha256": "0e398f1bec499850f5950e2b19836a35943287b210b0f517f38a91fcd94f9528",
       "public_duet_base_blob": "e1510c99f1fb355719f598138478dcc22f71d4f4",
-      "exact_public_blob": true,
-      "classification": "unchanged Apache-2.0 V9 file"
+      "exact_public_blob": false,
+      "classification": "modified or new source; redistribution rights confirmed"
     },
     {
       "path": "art_server/dot_art_trainer_v1/routes.py",
@@ -252,5 +252,5 @@
     "art_server/web.py": "5eed95895867000ad894b092f6578cccef9b902e"
   },
   "host_patch_compatible_public_duet": false,
-  "source_release_revision": "R8 + UI2 + Observatory (2026-12-25)"
+  "source_release_revision": "R8 + UI2 + Observatory + Guard fallback R5 (2026-12-25)"
 }

@@ -1,3 +1,4 @@
+# Modified for ART Dot R8 research preview from ART Duet V9; see UPSTREAM.md.
 """Grading by meaning. The answer key can approve a reply but never turn one down by itself: what it doesn't approve is read by the grader, together
 with every other reply that waits, in one call. The same call says where a reply first goes wrong and how it should read, and that corrected
 reply is read again before anything is taught. A reply read once keeps its verdict. What nobody could read is "not graded yet", never a miss."""
@@ -134,6 +135,17 @@ class Reading:
     # ---------- marking ----------
     def judge(s, rows, exam=False, whole=False, keep=None):
         """The key approves what is plainly right. Everything else is read. `whole`: a reply with an explanation is read before it counts. `keep`: calls left alone."""
+        if not exam and hasattr(s.D,"guard_session"):
+            checked = s.grade_protected(rows)
+            if checked is not None:
+                result,selected,other = checked
+                if other:
+                    judged = iter(s.judge(other,whole=whole,keep=keep))
+                    for j in range(len(result)):
+                        if j not in selected: result[j] = next(judged)
+                s.D.voice.verdict([result[j] for j in selected])
+                s.save()
+                return result
         keep = 0 if exam else s.spare() if keep is None else keep; one = s.way == "one" and len(rows) == 1 and not exam; G = s.reads
         for r in rows:   # saying exactly what it was taught isn't proof: an explanation counts only once those words were read against this very question
             if r.get("long") and r.get("exact") and r.get("cid") in s.by and s.R["verdicts"].get(M.vkey(r)) is not True: r.update(exact=False, hit=False, sure=False)
@@ -181,7 +193,7 @@ class Reading:
         """The waiting ones are read now, with the old answers that changed and couldn't be brought back. A false one no longer counts as held: an old
         answer goes on the list to bring back, a lesson's own question is returned, to be repaired. What nobody could read keeps waiting, by name."""
         V = s.R["verdicts"]; D = s.D; more = []; keep = s.spare() if keep is None else keep
-        for i in sorted(D.out):
+        for i in ([] if hasattr(D, "guard_session") else sorted(D.out)):
             h = D.heard.get(i)
             if h: r = dict(D.rows[i], text=h["text"], stop=h["stop"], tokens=h["tokens"], exact=False); more += [r] if s.unsure(r) else []
         if (more or any(M.vkey(r) not in V for r in s.unread)) and s.calls() > keep: s.say("the grader reads the longer answers"); s.read(s.unread + more, keep=keep)
@@ -190,9 +202,16 @@ class Reading:
         false = [r for r in s.unread if V.get(M.vkey(r)) is False]; s.unread = [r for r in s.unread if M.vkey(r) not in V]; out = []
         for r in false:
             i = next((i for i in D.guarded if D.rows[i]["q"] == r["q"]), None); same = i is not None and clean(s.L.tok.decode(D.rows[i]["tokens"], skip_special_tokens=True)) == clean(r["text"])
+            if i is not None and hasattr(D, "guard_session"):
+                if r.get("tokens")==D.rows[i]["tokens"] and r["text"]==s.L.tok.decode(r["tokens"]):
+                    D.rows[i]["guard_invalid"]=True
+                    D.rows[i]["guard_rejected"]=list(r["tokens"])
+                D.out.add(i)
+                continue
             if same: D.rows[i]["quiet"] = True; D.out.discard(i); D.near = None   # held as right by mistake
             elif i is not None: D.out.add(i)
             if r["cid"] in s.by and (same or i is None): out.append(dict(r, hit=False, exact=False, sure=False, why=s.R.get("whys", {}).get(M.vkey(r)) or None))
+        if hasattr(D, "guard_session") and D.out: D.out = s.recheck()
         s.save(); return out
 
     # ---------- what is held from now on ----------

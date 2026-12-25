@@ -2,6 +2,13 @@
 
 Dates are UTC. Hosted releases and source-only packages are distinguished from private experiment results.
 
+## 2026-12-25 — R8 + UI2 + Observatory + Guard fallback R5
+
+- Strengthen the built-in weekday-list guard: a complete stopped list is accepted; incomplete pure lists and bare ranges no longer pass, while unfamiliar prose or abbreviations need whole-answer review.
+- Review changed installed native guard packets with the assigned grader and then a distinct configured reviewer when necessary, within the shared budget. Bind decisions to the exact prompt, answer, tokens, stop, revision and reader policy. Unknown results pause rather than pretending a guard passed. Reviewed variants re-seat existing guard targets and invalidate affected cache state; the per-guard generation bound does not manufacture EOS.
+- Scope is changed guard review, not a general semantic grading redesign. Historical non-weekday fixed-question admission still uses the inherited hit criterion, and unchanged legacy non-weekday rows may retain token evidence without a retroactive semantic verdict. Strict local fixture certification remains distinct.
+- The compatible-host review recorded 36 synthetic checks using mock/native doubles and a separate isolated ASGI/auth fixture. These did not run real model inference, tensor re-seating, actual provider review or native cold qualification. No full-curriculum or speed qualification is implied. The public source omits private qualification, actual training and assessment data, logs, outputs and model files.
+
 ## 2026-12-25 — R8 + UI2 + Observatory
 
 - Replace the guest Watch dashboard with an interactive, responsive Observatory: anonymous lesson status map, keyboard navigation, filters, detail history, recorded collateral links, measured block/candidate/checkpoint fields, freshness, elapsed activity, exam and verification distinctions. Illustrative geometry is not a neural activation map; recorded links do not establish causality.
