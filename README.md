@@ -6,9 +6,15 @@ A CPU-oriented ART teaching control layer derived from Duet V9, with native unas
 
 A separate private compact two-concept, exact-answer CPU experiment achieved 12/12 on a fresh final panel and reproduced 90/90 native answers in a serial cold reload, with 2,490 net BF16 coordinates changed. This is measured bounded synthetic qualification, not full curriculum, semantic explanation or comparative speed qualification. That private experiment cannot be reproduced from this stripped source package. No model outputs, sealed tests, training curriculum, checkpoints, screenshots or logs are distributed. See [CHANGELOG.md](CHANGELOG.md) for release notes and limitations.
 
+## Watch Observatory
+
+The Observatory adds a responsive anonymous lesson map, accessible filtering/selection, recent recorded history and bounded numeric block, candidate and checkpoint telemetry. Its layout is illustrative, not a reconstructed activation geometry. Node IDs are snapshot-local, not stable identities; large rosters may suppress individual details or links, and unknown measurements remain unknown. The recorded working repair and checkpoint counts are not cold certification. A basic existing share remains minimal: richer telemetry requires a new explicit version-2 owner opt-in and replacement link. Revocation is checked while polling; the browser clears displayed data when authorization fails or visibility changes. It is not instant push revocation or a guarantee of access expiry.
+
+This source derivative deliberately leaves both practice-text allowlists empty (server and client), unlike the independently reviewed compatible-host integration. The Observatory changes no training engine, queue or qualification rules. See the changelog for scope. The compatible-host Observatory is now live at the Watch link above; the signed-out landing, absent-capability response and owner login gate were checked. This is not a verification of a real rich shared run or a full curriculum chapter.
+
 ## Local review only
 
-Python 3.12 and Node 24 are the tested review environment. No package installation or model is needed to run the included publication-policy fixture or syntax checks:
+Python 3.12 and Node 24 are the tested review environment. No package installation or model is needed to run the included publication-policy and Watch structural fixtures or syntax checks:
 
 ```sh
 python -B -m unittest discover -s tests -v
@@ -18,7 +24,7 @@ node --check art_server/dot_art_trainer_v1/ui/watch.js
 sha256sum -c SHA256SUMS
 ```
 
-The tests use synthetic empty/integer metadata and mock only the host module. They exercise a receipt predicate and local atomic write, not inference, native quality, authenticated HTTP, real queue or feature qualification. The actual complete service verification is not rerun from this stripped preview.
+The tests use synthetic empty/integer metadata and mock only the host module. They exercise a receipt predicate, local atomic write and Watch projection/consent boundaries using stubbed framework/host modules, not inference, native quality, authenticated HTTP, real queue or feature qualification. The actual complete service verification is not rerun from this stripped preview.
 
 ## Integration requirements
 

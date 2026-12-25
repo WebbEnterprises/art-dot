@@ -2,6 +2,13 @@
 
 Dates are UTC. Hosted releases and source-only packages are distinguished from private experiment results.
 
+## 2026-12-25 — R8 + UI2 + Observatory
+
+- Replace the guest Watch dashboard with an interactive, responsive Observatory: anonymous lesson status map, keyboard navigation, filters, detail history, recorded collateral links, measured block/candidate/checkpoint fields, freshness, elapsed activity, exam and verification distinctions. Illustrative geometry is not a neural activation map; recorded links do not establish causality.
+- Rich telemetry is available only after explicit fresh version-2 owner consent. Existing basic links remain aggregate/minimal; issuing a replacement link rotates the prior capability. Revocation and reconnect clear displayed data on the next successful access check, subject to network and browser scheduling; no push revocation or automatic expiry.
+- The hosted compatible-host Observatory preview is live. Signed-out landing and unavailable-without-capability view, owner login and legacy Watch were checked; a real rich shared run was not exercised in this check.
+- No training logic, model weights, queue, host patch or publication qualification rule changed. The source overlay omits both server and browser practice-text allowlists. Integrated-host synthetic tests exercised access, privacy projection, owner controls, responsive layout and visibility handling; local public fixtures cover structural policy only. No new full-curriculum or speed claim.
+
 ## 2026-12-25 — R8 + UI2
 
 - Move the Inspect lesson answers control directly above the Just now activity list so it is visible beside the progress rail.

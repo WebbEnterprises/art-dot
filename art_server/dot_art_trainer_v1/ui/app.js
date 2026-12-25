@@ -559,9 +559,13 @@ async function load() {
 setInterval(talk, 1000); setInterval(() => { if (R && K && !document.hidden && one(R) && R.status.state === "running" && (moving || K.t.work)) draw(); }, 240);
 (async () => { for (;;) { try { await load(); drawStart(); say(""); await refresh(); break; } catch (e) { say(e instanceof TypeError ? "The page can’t reach The Crow right now. Trying again." : e.message, "bad"); await new Promise(r => setTimeout(r, 3000)); } } setInterval(() => { if (!document.hidden) refresh(); }, 3000); })();
 
-let viewed=null;
+let viewed=null, previewSeq=0;
+function shareScope(){
+ $('scopeNote').textContent='Next link · '+($('richShare').checked?'Observatory (v2)':'Basic (v1)');
+}
+$('richShare').onchange=shareScope;
 function resetLink(){
- $('publiclink').hidden=$('linkvalue').hidden=true;$('publiclink').removeAttribute('href');$('linkvalue').value='';$('safe').checked=false;
+ $('publiclink').hidden=$('linkvalue').hidden=true;$('publiclink').removeAttribute('href');$('linkvalue').value='';$('safe').checked=$('richShare').checked=false;shareScope();
 }
 async function owner(action,body){
  const id=R?.id;$('dottools').hidden=!id;
@@ -578,18 +582,19 @@ async function owner(action,body){
    }
    $('notice').textContent=action==='revoke'?'Link revoked':'Link ready';
   }
-  const d=await call(path);if(R?.id!==id)return;
+  const seq=++previewSeq,d=await call(path);if(R?.id!==id||seq!==previewSeq)return;
   const a=d.answer,p=d.preview,n=K?.id===id?K.t.native:null;
   $('signal').textContent=({fixture:'Fixture',live:'● Live',stale:'Signal stale',snapshot:'Recorded state'})[p.mode]+' · '+p.state+(p.stamp?' · '+new Date(p.stamp*1000).toISOString().slice(11,19)+' UTC':'');
-  $('signal').dataset.mode=p.mode;controls();
+  if(p.verification==='pending')$('signal').textContent='Cold check pending';
+  $('signal').dataset.mode=p.verification==='pending'?'snapshot':p.mode;controls();
   $('currentmode').textContent=a.active+' answers · locked';
-  $('tokens').textContent=tokenNote(n);
-  $('preview').textContent=(d.published?'Published':'Private')+' · '+p.lessons+' lesson questions · '+p.counts.right+' known · '+p.counts.fixed+' repaired'+(p.practice?' · '+p.practice.join(' → '):' · No practice text shared');
+  $('tokens').textContent=p.verification==='pending'?'':tokenNote(n);
+  $('preview').textContent=(d.published?'Published · '+(d.published_consent_version===2?'Observatory (v2)':'Basic (v1)'):'Private')+' · '+p.lessons+' lesson questions · '+p.counts.right+' known · '+p.counts.fixed+' repaired'+(p.practice?' · '+p.practice.join(' → '):' · No practice text shared');
   $('summaryline').textContent=[p.lessons?(p.counts.right+p.counts.fixed)+' / '+p.lessons+' accepted':'Preparing',p.held?'Retention '+p.held.join(' / '):'Retention pending',p.exam?'Exam '+p.exam.join(' / '):'Exam pending'].join('   ·   ');
   paintSteps(p);if(!d.published&&$("linkvalue").value)resetLink();
  }catch(e){$('summaryline').textContent='';$('steps').replaceChildren();$('signal').dataset.mode='stale';$('signal').textContent='Unavailable';$('notice').textContent=e.message}
 }
-$('share').onclick=()=>$('safe').checked?owner('publish',{confirm_public_practice:true}):$('notice').textContent='Approve public viewing first.';
+$('share').onclick=()=>$('safe').checked?owner('publish',$('richShare').checked?{confirm_public_practice:true,confirm_public_geometry_and_history:true,consent_version:2}:{confirm_public_practice:true}):$('notice').textContent='Approve public viewing first.';
 $('unshare').onclick=()=>owner('revoke',{});
 setInterval(()=>{if(!document.hidden)owner()},1800);
 function paintSteps(d){
@@ -597,7 +602,7 @@ function paintSteps(d){
  const dest=document.getElementById('steps');
  dest.replaceChildren(...steps.map((name,i)=>{
   const b=document.createElement('span');b.textContent=name;
-  if(d.stage===i)b.setAttribute('aria-current','step');
+  if(d.verification!=='pending'&&d.stage===i)b.setAttribute('aria-current','step');
   return b
  }));
 }

@@ -1,9 +1,69 @@
-<!doctype html><!-- Modified for ART Dot R8 research preview from ART Duet V9; see UPSTREAM.md. --><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ART · Dottie | Watch</title><link rel=stylesheet href=watch.css>
-<header><strong><i aria-hidden="true">◉</i> ART · Dottie</strong><small>V1 / WATCH</small></header>
-<main><div class=ribbon><span id=state role=status>Checking access…</span><span id=chapter></span></div>
-<div id=steps aria-label="Training stage"></div>
-<section><small>LESSON MAP</small><h1 id=title>No shared lesson</h1><p id=help>Open a link from the lesson owner.</p><progress id=rail hidden aria-label="Lesson answers accepted"></progress><div id=bar></div></section>
-<div id=counts hidden><article><b id=right></b>Known</article><article><b id=fixed></b>Repaired</article><article><b id=fixing></b>In repair</article><article><b id=missed></b>Missed</article><article><b id=held></b>Retained</article><article><b id=exam></b>Last exam</article></div>
-<div id=details hidden><aside id=practice hidden><small>LAST APPROVED PUBLIC EXAMPLE</small><h2 id=q></h2><p id=a></p></aside>
-<section id=journal><small>RECENT ACTIVITY · ELAPSED</small><ol id=history></ol></section></div>
-<footer>Read only · Private questions and exam material stay hidden.</footer></main><script src=watch.js></script></html>
+<!doctype html><!-- Modified for ART Dot R8 research preview from ART Duet V9; see UPSTREAM.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ART · Dottie | Watch intelligence learn</title>
+<link rel="stylesheet" href="watch.css">
+</head>
+<body>
+<header class="mast">
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><path d="M11 27 24 10l13 17-13 10zM11 27h26M24 10v27"/><circle cx="24" cy="24" r="4"/></svg><div><strong>ART<span> / </span>Dottie</strong><small>ACTIVATION REHABILITATION TRAINING</small></div></div>
+<span class="edition">THE CROW · WATCH</span>
+<span id="state" role="status" aria-live="polite">Checking access…</span>
+</header>
+<main>
+<div class="intro">
+<div><p class="kicker"><span class="dash"></span> THE LEARNING OBSERVATORY</p><h1>Watch intelligence learn.</h1></div>
+<p id="chapter" class="stamp"></p>
+</div>
+<section id="private" class="private">
+<div class="private-logo" aria-hidden="true">◉</div>
+<h2 id="privateTitle">No shared lesson</h2><p id="help">Open a current link from the lesson owner.</p>
+</section>
+<div id="display" hidden>
+<section class="hero" aria-label="Lesson progress">
+<div class="hero-copy"><p class="kicker">CHAPTER PROGRESS · WORKING ANSWERS</p><h2 id="title"></h2><p id="sub"></p><p id="elapsed" class="note"></p><progress id="rail" hidden aria-label="Lesson answers accepted"></progress></div>
+<div class="hero-num"><strong id="percent"></strong><span id="percentLabel">accepted so far</span></div>
+</section>
+<section class="stepbox" aria-label="Training stage">
+<div class="stephead"><span class="kicker">THE ART LOOP</span><strong id="phase"></strong></div>
+<div id="steps" class="steps"></div><p id="stageNote"></p>
+</section>
+<section class="console" aria-label="Learning atlas and evidence">
+<article class="atlas">
+<header class="atlashead"><div><p class="kicker">QUESTION ATLAS</p><h2>A map of the lesson</h2></div><div class="tools" role="group" aria-label="Map controls"><button id="out" aria-label="Zoom out">−</button><button id="reset" aria-label="Reset map zoom">100%</button><button id="in" aria-label="Zoom in">+</button><button id="motion" aria-pressed="false">Pause motion</button></div></header>
+<div class="sky" id="sky">
+<svg id="map" viewBox="0 0 640 360" role="group" tabindex="-1" aria-labelledby="mapTitle mapDesc">
+<title id="mapTitle">Lesson question map</title><desc id="mapDesc">Illustrative placement of actual question statuses. Rings are guides, not measured relationships or network geometry.</desc>
+<defs><radialGradient id="aura"><stop offset="0" stop-color="#16a995" stop-opacity=".22"/><stop offset="1" stop-color="#16a995" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="320" cy="180" rx="250" ry="158" fill="url(#aura)"/>
+<g class="guides"><ellipse cx="320" cy="180" rx="86" ry="52"/><ellipse cx="320" cy="180" rx="151" ry="91"/><ellipse cx="320" cy="180" rx="220" ry="134"/><path d="M76 180H564M320 33v294"/></g>
+<g class="core" aria-hidden="true"><circle cx="320" cy="180" r="32"/><path d="M306 180l14-15 14 15-14 15zM306 180h28M320 165v30"/><circle class="core-dot" cx="320" cy="180" r="3"/></g>
+<g id="edges"></g><g id="nodes"></g>
+</svg>
+<div id="mapEmpty" class="mapempty" hidden>Per-question data is not available for this lesson.</div>
+</div>
+<div class="legend" id="legend" role="group" aria-label="Highlight a question status"></div><p id="selection" class="selection" aria-live="polite"></p><p id="relations" class="note" hidden></p><section id="nodeDetail" class="node-detail" aria-label="Selected anonymous question" hidden><header><h3 id="nodeTitle"></h3><button id="closeNode" type="button">Close</button></header><p id="nodeMeta"></p><ol id="nodeHistory"></ol><p id="nodeLinks"></p><p class="note">Anonymous snapshot only. An index is not a persistent question identity.</p></section>
+<p class="mapnote">Each dot represents one question. Rings and spokes guide the eye. Positions and lines do not show neural wiring.</p>
+<details class="allnodes"><summary>Inspect question statuses</summary><ol id="rowList"></ol></details>
+</article>
+<aside class="side" aria-label="Evidence and recent activity">
+<section class="evidence"><p class="kicker">LEARNING RECORD</p><div id="counts">
+<article><b id="right"></b><span><i class="dot right"></i>Known</span></article><article><b id="fixed"></b><span><i class="dot fixed"></i>Repaired</span></article><article><b id="fixing"></b><span><i class="dot fixing"></i>In repair</span></article><article><b id="missed"></b><span><i class="dot missed"></i>Missed</span></article>
+<article class="wide"><span>Previous answers held</span><b id="held"></b></article><article class="wide"><span>Last graded exam</span><b id="exam"></b></article><article class="wide" id="examProgress" hidden><span>Exam question announced</span><b id="examIndex"></b></article>
+</div></section>
+<article class="insight"><p class="kicker">INSIDE THE MODEL</p><h2>Block activity</h2><p id="geoEmpty">Block-level measurements are not shared in this view. No activity is inferred from the lesson map.</p><div id="geometry" hidden><p id="geoPhase" class="geo-phase"></p><div id="blocks" class="blocks" aria-label="Reported model block states"></div><p class="note" id="geoLegend">Active · Supported · Candidate screen · Selected. Screens and selections are provisional. Saved support belongs to one working repair. Net changes refer to the working checkpoint only.</p><dl class="geo-stats"><div><dt>Selected block</dt><dd id="selected"></dd></div><div><dt>Candidate coordinates</dt><dd id="candidate"></dd></div><div><dt>Net working checkpoint coordinates</dt><dd id="net"></dd></div><div><dt>Saved repair support</dt><dd id="lastSaved"></dd></div></dl></div></article>
+<section id="journal" class="journal"><p class="kicker">LATEST SIGNALS <span>· ELAPSED</span></p><ol id="history"></ol><p id="eventEmpty" hidden>No shared events yet.</p></section>
+</aside>
+</section>
+<section class="context">
+<article id="practice" class="practice" hidden><p class="kicker">LAST APPROVED PUBLIC EXAMPLE</p><h2 id="q"></h2><p id="a"></p><p class="note">Not the current private question.</p></article>
+
+</section>
+</div>
+<footer><strong>Read only.</strong> An owner can revoke this link. Private questions, exam material, raw model tokens and weights stay hidden.</footer>
+</main>
+<script src="watch.js"></script>
+</body></html>

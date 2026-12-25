@@ -8,8 +8,11 @@
 <section id="dottools" hidden>
 <div id="steps" aria-label="Current training stage"></div><div class="dotline"><strong id="signal"></strong><span id="summaryline"></span><span id="currentmode"></span>
 <details><summary>Token evidence</summary><output id="tokens"></output><p>Working decode only. Search rank is a teacher-forced screen. Support counts describe a candidate. The checkpoint records net changes.</p></details>
-<details><summary>Share Watch</summary><p id="preview"></p><p>Only counts and allowlisted public practice pairs appear. Anyone with the link can view. Replacing the link revokes the previous one.</p>
-<label><input type="checkbox" id="safe"> I approve this lesson for public viewing</label>
+<details><summary>Share Watch</summary><p id="preview"></p><p>Anyone with the link can see progress, lesson status, timing, recent events, retention, graded exam totals and approved public examples. Publishing again replaces the old link.</p>
+<label><input type="checkbox" id="safe" autocomplete="off"> I approve this lesson for public viewing</label>
+<label class="atlasConsent"><input id="richShare" type="checkbox" autocomplete="off"> Include the Observatory map (v2)</label>
+<p>Also shares anonymous row states, idea groups, recent question history, recorded collateral, block activity, candidate and net working coordinates, timestamps, elapsed time and the announced exam index. Private wording and exam answers stay hidden.</p>
+<p id="scopeNote" role="status">Next link · Basic (v1)</p>
 <p><button id="share">Publish link</button> <button id="unshare">Revoke</button> <a id="publiclink" target="_blank" rel="noreferrer" hidden>Open Watch ↗</a></p>
 <input id="linkvalue" aria-label="Copy Watch link" readonly hidden></details></div>
 <p id="notice" role="status"></p></section><section id="start" aria-labelledby="h-start">

@@ -168,7 +168,7 @@
     {
       "path": "art_server/dot_art_trainer_v1/sharing.py",
       "r8_sha256": "c7b5763213cd5710571d861de57b38661b4444b6034ee150406d39a84839bdce",
-      "preview_sha256": "bfef4aa5bdaebb84acfc376af69ef423ba39a07b86c68f59c350a1fda956aa8e",
+      "preview_sha256": "fbc03c715d852bfcb4057af77986af16f0a34da45118298297b9e899b192e84a",
       "public_duet_base_blob": null,
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -184,15 +184,15 @@
     {
       "path": "art_server/dot_art_trainer_v1/ui/app.js",
       "r8_sha256": "49277d1f5e1a2022763526765674f989cb7e7694ccde830550997ead019cfc21",
-      "preview_sha256": "79cd380dfe102a5d7288e528fe9c2bca7994834ce5b3fddc7364a9b18176882e",
+      "preview_sha256": "5055972eb80e48d18374c11c9c01da888000ac79ed4403ca709e8934019169e6",
       "public_duet_base_blob": "565e4f36c1ed9e4dbf1690176c63481797294414",
       "exact_public_blob": false,
-      "classification": "modified source — redistribution rights confirmed; layout corrections UI1 and UI2"
+      "classification": "modified or new source; redistribution rights confirmed"
     },
     {
       "path": "art_server/dot_art_trainer_v1/ui/index.html",
       "r8_sha256": "71fed05ccb9d03d281b43a100859d77f2655743b8660aa6bb97dc7ee90bb388d",
-      "preview_sha256": "dc5667943fc640a609bd4b63b993f16e5be91b0192f99e4c6842121419156a3d",
+      "preview_sha256": "6a37ec2f6dac61687a6c434d7ccbd3ec2c75896a72b7a3d5ad467c81767e7b18",
       "public_duet_base_blob": "fa7d3ef7b82157198f32963b2b9aaad2158dade1",
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -200,15 +200,15 @@
     {
       "path": "art_server/dot_art_trainer_v1/ui/style.css",
       "r8_sha256": "823d18479b686ccd3578531a9afe4f06082cfe6e4b8b983b397d820676ef9527",
-      "preview_sha256": "8e26d924ba2ec8965b735bc6c849e9f1ee4181cc72a19c92c26a193101600482",
+      "preview_sha256": "b895768dfb21b403ad28e42550e86720c5ba7ef2269d7bff216d1da9ed0c8358",
       "public_duet_base_blob": "b81e0c73b96dac835d891a55dcd27a60a799ec37",
       "exact_public_blob": false,
-      "classification": "modified source — redistribution rights confirmed; layout corrections UI1 and UI2"
+      "classification": "modified or new source; redistribution rights confirmed"
     },
     {
       "path": "art_server/dot_art_trainer_v1/ui/watch.css",
       "r8_sha256": "46d444f6563e8c938e2f7387b2043d4df9b3a79fa33921c3ec34787a0563cd18",
-      "preview_sha256": "4589b50fe52297dc89829621ac52c888679b93a17248097c3e634184d7451391",
+      "preview_sha256": "c0607cbc1e6e6d722ba0355ce926b526f29d032502f7c79b3cb390136ab25bfd",
       "public_duet_base_blob": null,
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -216,7 +216,7 @@
     {
       "path": "art_server/dot_art_trainer_v1/ui/watch.html",
       "r8_sha256": "8e3d102f4bf2ac734759d46c5a3b92bf844c896d59ec9d1a4ee414df6c71cf6a",
-      "preview_sha256": "7c96d62b466c6a4a515c888d8f02062e7afeda9f594e4819028a47762e04ac8e",
+      "preview_sha256": "f59bc8638e82204d9e7327d32450d834ebc30fd797cca1d3d8d8d7314dee89ec",
       "public_duet_base_blob": null,
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -224,7 +224,7 @@
     {
       "path": "art_server/dot_art_trainer_v1/ui/watch.js",
       "r8_sha256": "b968ba20017322a251ccd5b2b6d392571c9343de3cebddda7b94c07a8bc892a7",
-      "preview_sha256": "120d1495563027e7476996a4c67920c5c183715004579c66c0174542b75c7873",
+      "preview_sha256": "9b73b021c6dd3437d2a1ae3be7f1cb569c7d9951c7b226ba4e8010741ff94355",
       "public_duet_base_blob": null,
       "exact_public_blob": false,
       "classification": "modified or new source; redistribution rights confirmed"
@@ -252,5 +252,5 @@
     "art_server/web.py": "5eed95895867000ad894b092f6578cccef9b902e"
   },
   "host_patch_compatible_public_duet": false,
-  "source_release_revision": "R8 + UI2 (2026-12-25)"
+  "source_release_revision": "R8 + UI2 + Observatory (2026-12-25)"
 }

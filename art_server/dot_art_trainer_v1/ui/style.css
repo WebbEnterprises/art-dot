@@ -189,3 +189,5 @@ body .stage .trial dt{font-size:13px}
 body .stage .tag.good{background:#e1ebfa;color:#234873}
 body .stage .slab.yes .words,body .stage .keep .line b{color:var(--ink)}
 @media(max-width:520px){.stage .tag{white-space:normal}}
+
+#dottools .atlasConsent{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:650}#scopeNote{font-weight:650}#dottools #share,#dottools #unshare{min-height:44px}
