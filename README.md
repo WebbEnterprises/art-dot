@@ -1,4 +1,28 @@
-# ART Dot V1 R8 — integration research preview
+# ART Dot V2 R3.2 — integration research preview
+
+A CPU-oriented ART teaching control layer derived from ART · Duet V9. V2 adds strict full mastery and retention, review-oriented timing and cooperative stop/pause, with experimental batched geometry evidence under separate disabled-by-default flags.
+
+**Compatible-host source overlay, not a standalone app or a native-qualified trainer.** The separate V2 route was deployed on December 27, 2026. The owner-login gate and public Watch landing were checked; V1 remained available. [V2 owner admin](https://thecrow.ai/dot-art/v2/admin/) · [V2 Watch](https://thecrow.ai/dot-art/v2/watch/) · [V1 owner admin](https://thecrow.ai/dot-art/v1/admin/). Guest Watch requires the lesson owner's explicit consent and lesson-specific capability. No private lesson text is distributed in this derivative.
+
+## V2 behavior
+
+- **100% fresh mastery and old-answer retention.** Passage requires a full native fresh exam with all old answers held and no unresolved, unread or unknown work. A prior 90% pass or a legacy record without the V2 policy marker and matching current evidence cannot qualify.
+- **Review not elapsed-time truncation.** An elapsed threshold prompts operator review; it does not end a lesson or substitute an agent decision. No arbitrary round-count stop. Genuine no-progress, a pending grade, user stop/pause, role-transport deadlines and physical safeguards still apply.
+- **Cooperative stop/pause and checkpoint durability.** A 90-second cooperative grace is provided before forced cancellation, and an active atomic checkpoint marker prevents forced cancellation solely on that elapsed grace. Memory, disk and role-transport bounds remain distinct. Hot and cold native checks and publication evidence remain separate.
+- **Experimental geometry and reviewer controls are OFF by default** (`ART_DOT_V2_GEOMETRY=0`, `ART_DOT_V2_GEOMETRY_REVIEW=0`). Numeric evidence separates batched proxy predictions from actual native scratch margin measurements, with BF16-aware per-cell control, factual-fork/stop-token evidence and optional read-only candidate recommendations. Numeric margins or a reviewer choice are not semantic success, and no autonomous reviewer write is enabled.
+- **Privacy.** Watch uses explicit owner consent; both public practice-text allowlists are empty here. The source derivative rejects local private qualification mode, omits inherited reasoning probes, has no bundled models/data/raw responses, and requires an explicit compatible host origin configuration rather than a hardcoded private host default.
+
+## Evidence and limitations
+
+The reviewed compatible-host R3.2 source passed 31 independent Linux route/control/workflow/POSIX checks and 11 focused source tests. These are control-path and source-level results, not a native learning or generalization test. The hosted route/authentication/Watch landing check does not prove a successful trained chapter. Native geometry is disabled pending qualification; no claim is made of full R62 geometry parity, cross-run speed, reduced weight count, successful new learning, or complete chapter mastery.
+
+This derivative includes only the V2 module, a source smoke test, public attribution and documentation. The existing V1 source and upstream license remain unchanged; no Crow server internals, host integration patch for V2, provider credentials, checkpoints, model, training material, private diagnostic fixtures, raw replies or test logs are included. The compatible Linux host must supply its own authorized runtime integration, queue/lease, model/dependencies, authentication, storage and role transports; the overlay does not start by itself. No user or provider credentials are needed to run the source-only smoke test.
+
+Run the model-free source smoke test from the repository root: `python -B tests/test_v2_policy_smoke.py`. See [CHANGELOG.md](CHANGELOG.md) and [UPSTREAM.md](UPSTREAM.md).
+
+---
+
+## V1 historical research-preview notes
 
 A CPU-oriented ART teaching control layer derived from Duet V9, with native unassisted generation, separate hot and cold verification, a checkpoint publication gate and owner-controlled, read-only watch projection.
 

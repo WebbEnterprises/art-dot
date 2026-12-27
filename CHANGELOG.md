@@ -2,6 +2,14 @@
 
 Dates are UTC. Hosted releases and source-only packages are distinguished from private experiment results.
 
+## 2026-12-27 — V2 R3.2 source-only candidate
+
+- Add separate V2 source while preserving V1. Strict 100% fresh mastery requires all prior meanings held, current policy evidence and no unresolved work. Legacy incomplete passes cannot qualify.
+- Elapsed thresholds request operator review without elapsed cutoff; retain genuine no-progress/role/memory/disk safeguards, cooperative user stop/pause and checkpoint durability.
+- Experimental geometry separates batched proxy predictions from measured BF16 scratch effects; factual forks, stop targets and optional numeric reviewer recommendations are evidence-only. Geometry and reviewer remain disabled by default pending native qualification. Semantic native and cold publication gates remain obligatory.
+- Reviewed compatible-host source passed 31 independent Linux route/control/workflow/POSIX checks and 11 focused source tests; no native learning/generalization claim. The hosted V2 owner-login gate and Watch landing were checked, with V1 available; these are route/authentication checks only.
+- Public derivative strips private qualification mode and inherited reasoning probes, leaves both Watch practice-text allowlists empty, and requires explicit host origin. Excludes shared Crow host internals, models, datasets, private diagnostics, credentials and raw responses. A compatible independently authorized host is needed to execute this overlay.
+
 ## 2026-12-25 — Computation reduction (bounded combined native parity)
 
 - Compute the installed-minus-snapshot delta only at the selected coordinates in Tiny.cut instead of allocating a full subtraction matrix. Reuse the already computed within-batch head projection for immediate screen rank and cut calculations in four paths; preserve the two-value lead API and selected-row gradient expression. No cache, cross-call reuse, native decoding, grading, guard, solver acceptance, queue or Watch change.
