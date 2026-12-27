@@ -1,4 +1,4 @@
-# ART Dot V2 R3.2 — integration research preview
+# ART Dot V2 R4.2 — integration research preview
 
 A CPU-oriented ART teaching control layer derived from ART · Duet V9. V2 adds strict full mastery and retention, review-oriented timing and cooperative stop/pause, with experimental batched geometry evidence under separate disabled-by-default flags.
 
@@ -11,6 +11,14 @@ A CPU-oriented ART teaching control layer derived from ART · Duet V9. V2 adds s
 - **Cooperative stop/pause and checkpoint durability.** A 90-second cooperative grace is provided before forced cancellation, and an active atomic checkpoint marker prevents forced cancellation solely on that elapsed grace. Memory, disk and role-transport bounds remain distinct. Hot and cold native checks and publication evidence remain separate.
 - **Experimental geometry and reviewer controls are OFF by default** (`ART_DOT_V2_GEOMETRY=0`, `ART_DOT_V2_GEOMETRY_REVIEW=0`). Numeric evidence separates batched proxy predictions from actual native scratch margin measurements, with BF16-aware per-cell control, factual-fork/stop-token evidence and optional read-only candidate recommendations. Numeric margins or a reviewer choice are not semantic success, and no autonomous reviewer write is enabled.
 - **Privacy.** Watch uses explicit owner consent; both public practice-text allowlists are empty here. The source derivative rejects local private qualification mode, omits inherited reasoning probes, has no bundled models/data/raw responses, and requires an explicit compatible host origin configuration rather than a hardcoded private host default.
+
+## R4.2 generic checkpoint and memory repair
+
+A compatible V2 host now distinguishes a normal checkpoint commit from a genuinely unavailable checkpoint. The in-progress label requires a regular, unchanged pending marker and a matching active worker lease; it grants no new resume, download or publication authority. The trainer uses finite cgroup-v2 child and total memory limits when verified, subtracting only reclaimable inactive file cache for the working-set reserve. Insufficient or missing required memory telemetry and the physical safety guards still fail closed; when no verified cgroup limit is available at launch, the conservative original finite bound remains.
+
+Working mastery can display **Learning passed** from a durable, exact-record receipt only after the fresh exam, retained roster and no-open-work policy hold. It freezes lesson elapsed and repaired counts separately from final native audit and cold saved-model verification. Export still requires the independent cold certificate and exact downloaded weights; a green learning result never authorizes files. The public derivative allows no historical run-specific bypass or recovery mode. Error summaries use bounded generic verification reasons. This is a source repair, not a measured model-learning claim.
+
+The public overlay adds model-free tests for finite memory pressure/fallback, pending marker and lease, promotion races, strict durable mastery receipt and cold/export separation. Run `python -B tests/test_v2_memory_guard_smoke.py` and `python -B tests/test_v2_checkpoint_status_smoke.py`. The earlier generic V2 source smoke test remains unchanged. These tests use synthetic host identity/record fixtures and do not load a model or call providers.
 
 ## Evidence and limitations
 
