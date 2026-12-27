@@ -1,4 +1,4 @@
-# Modified ART Dot V2 R3.2 source derivative from ART Duet V9; see UPSTREAM.md. Apache-2.0.
+# Modified ART Dot V2 R4.2 generic source derivative from ART Duet V9; see UPSTREAM.md. Apache-2.0.
 """One chapter: fill in missing wordings, teach the misses, repair what broke, check everything, reload, sit a sealed exam, repeat.
 Everything needed to carry on after a stop or a restart is in chNN/record.json, protected.json and the state folder it names."""
 import collections, glob, hashlib, json, os, re, shutil, subprocess, sys, time
@@ -791,7 +791,13 @@ class Chapter(One, Reading, Fair):
                 if good == len(ex) and owed: R_["status"] = "open"; R_["end"] = "stuck"; R_["note"] = f"Every exam question was right, but {len(owed)} lesson question{' is' if len(owed) == 1 else 's are'} still open: {M.brief('; '.join(owed[:3]))}. Resume goes on with {'it' if len(owed) == 1 else 'them'}."; break   # it isn't finished while one of its own questions is wrong or not graded
                 if good == len(ex):
                     R_["passed"]=dict(exam=len(R_["exams"]),score=good,of=len(ex),state=R_["state"])
-                    R_["status"]="passed";R_["note"]=None;R_.pop("end",None);break
+                    R_["status"]="passed";R_["note"]=None;R_.pop("end",None)
+                    # Authoritative elapsed teaching time, captured once before verification.
+                    R_["learning_pass_seconds"]=s.B.at()
+                    R_["learning_pass_at"]=round(time.time())
+                    lesson_rows=[x for x in s.B.d.get("rows",[]) if x.get("kind")=="lesson"]
+                    R_["learning_repaired"]=sum(x.get("state")=="fixed" for x in lesson_rows)
+                    s.save();break
                 s.B.event("stage", f"Passed with {good} of {len(ex)}. " + (f"The {'one it' if len(ex) - good == 1 else f'{len(ex) - good} it'} missed get{'s' if len(ex) - good == 1 else ''} fixed now, and then comes a brand new exam" if left else f"The {'one it' if len(ex) - good == 1 else f'{len(ex) - good} it'} missed get{'s' if len(ex) - good == 1 else ''} fixed now, and then this lesson has used its exams"))
             if WP.mastery(good,len(ex)) and not lost and not wrongly and len(ex) < EXAM_LEAST: R_["status"] = "open"; R_["note"] = f"It got {good} of {len(ex)}, but {len(ex)} questions are too few to call it passed: it takes at least {EXAM_LEAST}. Choose an exam writer, or allow more calls."; break
             if WP.mastery(good,len(ex)) and R_.get("lost_was") is not None and not wrongly and len(lost) >= R_["lost_was"]:   # one more pass didn't bring them back: say so and end, never go round again
@@ -809,7 +815,11 @@ class Chapter(One, Reading, Fair):
             if fixing > 0: s.B.event("repair", f"{fixing} missed exam question{'' if fixing == 1 else 's'} sent to repair." + (" A new exam comes after" if left else ""))
         if R_["status"]=="open" and R_.get("passed"):
             R_["historical_full_pass"]=R_.pop("passed") # old result remains archived; current loss cannot be marked passed.
-        R_["left_out"] = [s.D.rows[i]["q"] for i in sorted(s.D.out)]; s.save(); s.log(f"chapter {s.n} {'passed' if R_['status'] == 'passed' else 'is still open'}: exam {R_['new_score']}, {R_.get('changed_weights', 0)} weights differ from the original model"); return R_
+        R_["left_out"] = [s.D.rows[i]["q"] for i in sorted(s.D.out)]; s.save()
+        if R_["status"]=="passed":
+            from .publication import freeze_learning
+            freeze_learning(s.run,R_)
+        s.log(f"chapter {s.n} {'passed' if R_['status'] == 'passed' else 'is still open'}: exam {R_['new_score']}, {R_.get('changed_weights', 0)} weights differ from the original model"); return R_
 
     def again(s):
         """The very first questions, asked once more: before and after on the same ones."""

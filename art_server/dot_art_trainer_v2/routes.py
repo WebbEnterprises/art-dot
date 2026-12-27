@@ -1,15 +1,18 @@
-# Modified ART Dot V2 R3.2 source derivative from ART Duet V9; see UPSTREAM.md. Apache-2.0.
+# Modified ART Dot V2 R4.2 generic source derivative from ART Duet V9; see UPSTREAM.md. Apache-2.0.
 """The page and its API, added to the site's existing signed-in router. Uses the site's models, chapters, saved agents and shared queue."""
 import calendar, glob, os, re, tempfile, threading, time, zipfile
 from pathlib import Path
 from . import ENGINE, TAUGHT_BY, PATH, TITLE, VERSION, agents as A, forks as F, settings as SE, library
-from .publication import certified,verification
+from .publication import certified,verification,learning_passed
 from .. import runs as RU
 from .durability import blocked
 def state_for(rid):
-    if blocked(RU.run_dir(rid)):
-        return dict(state="failed",phase="V2 checkpoint unverified. Resume and export unavailable.",verification="unavailable")
-    return RU.status(rid)
+    d=RU.run_dir(rid);st=RU.status(rid) or {};v=verification(d,st)
+    if v=="checkpointing":
+        return dict(st,phase="Verifying checkpoint",busy="Verifying the save",verification=v)
+    if v=="unavailable" and blocked(d):
+        return dict(state="failed",phase="V2 checkpoint unverified. Resume and export unavailable.",verification=v)
+    return dict(st,verification=v)
 def stats_for(run,recs):
     mode=run.get("reduction")
     stats=(recs[-1].get("v2_stats") or {}) if recs else {}
@@ -72,6 +75,10 @@ def register(router, load_data):
     def taught(rid, own=True):
         try: return named(*learned(rid, own))
         except (OSError, ValueError, KeyError): return "your model"
+
+    def list_status(rid):
+        st=state_for(rid);o=outcome(rid)
+        return dict(o,state=st.get("state"),phase=st.get("phase"),verification=st.get("verification"))
 
     def models(fork):
         RU.ensure(); out = []
@@ -244,7 +251,7 @@ def register(router, load_data):
     @router.get(api + "/runs")
     def runs():
         busy = [dict(id=r["id"], name=r.get("name"), engine=r.get("engine"), minutes=ago(r.get("created"))) for r in RU.list_runs() if r["status"].get("state") == "running"]
-        return dict(runs=[dict(id=r["id"], name=r["name"], created=r["created"], fork=r.get("fork") or "art", model=taught(r["id"], own=False), state=state_for(r["id"]).get("state"), phase=state_for(r["id"]).get("phase"), **outcome(r["id"])) for r in RU.list_runs() if r.get("engine") == ENGINE], busy=busy, versions={k: versions(k) for k in F.FORKS})
+        return dict(runs=[dict(id=r["id"], name=r["name"], created=r["created"], fork=r.get("fork") or "art", model=taught(r["id"], own=False), **list_status(r["id"])) for r in RU.list_runs() if r.get("engine") == ENGINE], busy=busy, versions={k: versions(k) for k in F.FORKS})
 
     @router.post(api + "/runs")
     async def create(req: Request):
@@ -279,7 +286,7 @@ def register(router, load_data):
         for n, ch in [(subject(d), RU.read_json(os.path.join(d, "chapters", f"{subject(d):02d}.json")))] if subjects else [(n, ch) for n, (_, ch) in enumerate(RU.chapters(rid), 1)]:
             r = RU.read_json(os.path.join(d, f"ch{n:02d}", "record.json")) or {}
             terms = {c["id"]: c["term"] for c in ch["concepts"]}
-            recs.append(dict(number=n, title=ch["title"], ideas=r.get("ideas") or [dict(id=c["id"], term=c["term"]) for c in ch["concepts"]], status="open" if finished(r) and not certified(d) else displayed(r), stage=r.get("stage"), round=r.get("round", 0), more_to_do=bool(r.get("more_to_do")), passed={k: r["passed"][k] for k in ("exam", "score", "of")} if r.get("passed") else None, before=r.get("old_score"),
+            recs.append(dict(number=n, title=ch["title"], ideas=r.get("ideas") or [dict(id=c["id"], term=c["term"]) for c in ch["concepts"]], status="open" if finished(r) and not certified(d) else displayed(r), learning_passed=learning_passed(d,r), learning_pass_seconds=r.get("learning_pass_seconds"), learning_pass_at=r.get("learning_pass_at"), learning_repaired=r.get("learning_repaired"), stage=r.get("stage"), round=r.get("round", 0), more_to_do=bool(r.get("more_to_do")), passed={k: r["passed"][k] for k in ("exam", "score", "of")} if r.get("passed") else None, before=r.get("old_score"),
                              after=r.get("new_score"), held=r.get("held", 0), protected=r.get("protected", 0), open_repairs=(r.get("carried") or [])[:50], changed=r.get("changed_weights"), moved=r.get("moved"), same=r.get("same_score"), note=r.get("note"), end=r.get("end"), review=(r.get("review") or [])[:60], unread=[dict(q=x["q"], reply=(x.get("text") or "").strip()[:200], idea=x.get("term")) for x in (r.get("unread") or [])[:60]], reason=dict(zip(("before", "after", "of"), r["reason"])) if isinstance(r.get("reason"), list) else r.get("reason"), everyday=r.get("everyday"), steps=(r.get("steps") or [])[-60:],
                              unseen=[sum(v[0] for v in (r.get("unseen") or {}).values()), sum(v[1] for v in (r.get("unseen") or {}).values())], exams=[dict(before=e.get("before"), score=e.get("score"), of=e.get("of"), round=e.get("round"), kept=e.get("old_kept"), kept_of=e.get("old_of"), rows=[dict(q=q, was=w, reply=t, hit=h, answer=terms.get(i), aside=(e.get("aside") or {}).get(q)) for q, w, t, h, i in zip(e["qs"], e.get("was") or [None] * len(e["qs"]), e.get("replies", []), e.get("hits", []), e.get("cids") or [None] * len(e["qs"]))]) for e in r.get("exams") or []]))
         log = ""
@@ -287,7 +294,8 @@ def register(router, load_data):
         if os.path.exists(p):
             with open(p, "rb") as f: f.seek(0, 2); f.seek(max(0, f.tell() - 12000)); log = f.read().decode("utf8", "replace")
         b = RU.read_json(os.path.join(d, "live.json"), {}) or {}
-        return dict(id=rid, verification=verification(d), subjects=subjects, last_minutes=usual(dict(run, id=rid)), name=run["name"], created=run["created"], asked_at=clock(d, run), board=dict(rows=(b.get("rows") or [])[-400:], now=b.get("now"), old=b.get("old"), unasked=b.get("unasked"), came_back=b.get("came_back"), events=(b.get("events") or [])[-60:], stage=b.get("stage"), done=(b.get("done") or [])[-60:], done_n=len(b.get("done") or []), deep=b.get("deep") or [], sit=b.get("sit")), fork=run.get("fork") or "art", now=round(time.time()), model=taught(rid, own=False), settings=RU.read_json(os.path.join(d, "settings.json"), {}), status=dict(state_for(rid),verification=verification(d)), chapters=recs, log=log, calls=RU.read_json(os.path.join(d, "calls.json"), {}) or {}, calls_kinds=spent_on(d)[1], calls_most=most_calls(d), can_go_on=can_go_on(rid), reduction=stats_for(run,list(records(d))) if not blocked(d) else None, carry_adds=adds(rid), stages=STAGES,
+        status=state_for(rid)
+        return dict(id=rid, verification=status["verification"], subjects=subjects, last_minutes=usual(dict(run, id=rid)), name=run["name"], created=run["created"], asked_at=clock(d, run), board=dict(rows=(b.get("rows") or [])[-400:], now=b.get("now"), old=b.get("old"), unasked=b.get("unasked"), came_back=b.get("came_back"), events=(b.get("events") or [])[-60:], stage=b.get("stage"), done=(b.get("done") or [])[-60:], done_n=len(b.get("done") or []), deep=b.get("deep") or [], sit=b.get("sit")), fork=run.get("fork") or "art", now=round(time.time()), model=taught(rid, own=False), settings=RU.read_json(os.path.join(d, "settings.json"), {}), status=status, chapters=recs, log=log, calls=RU.read_json(os.path.join(d, "calls.json"), {}) or {}, calls_kinds=spent_on(d)[1], calls_most=most_calls(d), can_go_on=can_go_on(rid), reduction=stats_for(run,list(records(d))) if not blocked(d) else None, carry_adds=adds(rid), stages=STAGES,
                     agents=RU.read_json(os.path.join(d, "roles.json"), {}) or {}, metrics=(lambda m: dict(m, wall_hours=SE.hours(m, RU.status(rid))))(RU.read_json(os.path.join(d, "metrics.json"), {}) or {}), has_model=certified(d), passed_model=None)
 
     @router.get(api + "/runs/{rid}/download/{what}")

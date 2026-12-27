@@ -1,4 +1,4 @@
-# Modified ART Dot V2 R3.2 source derivative from ART Duet V9; see UPSTREAM.md. Apache-2.0.
+# Modified ART Dot V2 R4.2 generic source derivative from ART Duet V9; see UPSTREAM.md. Apache-2.0.
 """One Duet Trainer run in one process: python -m art_server.dot_art_trainer_v2.worker <run folder>. The site's shared queue starts it."""
 import glob, shutil, hashlib, json, os, sys, threading, time, traceback
 import torch
@@ -220,7 +220,8 @@ def main(d,attempt):
             if pick is None: board.stage(0); say = "the pre-run: choosing the ideas it misses most" if cfg["prerun"] else "finding its first misses"; status(phase=say); board.asking(say); tick(); pick = [c["id"] for c in shorten(ch, cfg["short_ideas"], L, L._duet_fast, V, board, every=cfg["prerun"])["concepts"]]; RU.write_json(f, pick); board.event("stage", "Chosen for this lesson: " + ", ".join(c["term"] for c in ch["concepts"] if c["id"] in pick))
             return dict(ch, concepts=[c for c in ch["concepts"] if c["id"] in pick])
         if cfg["short_lesson"]:
-            if not a_set: chapters = [chosen(1, chapters[0])]
+            if not a_set:
+                chapters = [chosen(1, chapters[0])]
         once = cfg["rounds"]; cfg["rounds"] *= 1 + more; base = {b: L.dp(b).weight.detach().to(L.store_dtype, copy=True) for b in range(L.nb)}   # any block may be edited: all are remembered, in the model's own number type
         everyday = json.load(open(EVERYDAY)); latest = RU.read_json(os.path.join(d, "latest.json")); start = os.path.join(d, "start.json"); saved = None
         general = cfg["general"]; g = RU.read_json(os.path.join(d, "guard.json"), []) or []; w = min(cfg["protect_chapters"], 40 if cfg["short_lesson"] else 600)
@@ -313,15 +314,16 @@ def main(d,attempt):
             metrics(done=True,finished=False,calls=count.n)
             status(state='done',checkpoint_only=True,phase='Partial checkpoint Ã‚Â· repair pending',results=results)
             return
-        status(phase='Final native audit',checkpoint_only=True)
+        status(phase='Final native audit',checkpoint_only=True,verification='pending',verification_stage='hot')
         D.native_long=cfg['longest'] if cfg['answers']=='long' else 0
         audit(Path(d),attempt,L,chapters,D,tick,log,strict=False)
         metrics(done=True,finished=False,calls=count.n)
-        status(phase='Pending cold verification',results=results)
+        status(phase='Pending cold verification',results=results,verification_stage='cold')
     except Stop as e:
         metrics(done=True); status(state="stopped" if "stopped" in e.why else "paused", since=None, phase=e.why + ("" if not os.path.exists(os.path.join(d, "latest.json")) else "; what it has learned so far is saved")); log(e.why)
     except Exception as e:
-        late_now = isinstance(e, Late); RU.write_json(os.path.join(d, "late.json"), late + late_now); metrics(done=True); log("ERROR: " + "".join(traceback.format_exception_only(type(e), e)).strip()); log(traceback.format_exc()[-3000:]); status(state="failed", phase=str(e)[:400])
+        late_now = isinstance(e, Late); RU.write_json(os.path.join(d, "late.json"), late + late_now); metrics(done=True); log("ERROR: " + "".join(traceback.format_exception_only(type(e), e)).strip()); log(traceback.format_exc()[-3000:]); status(state="failed", phase="Final audit requires review" if locals().get("results") and all(x["status"]=="passed" for x in results) else "Training requires review")
+        raise
     finally: logf.close()
 
 

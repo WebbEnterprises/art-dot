@@ -1,7 +1,7 @@
-# Modified ART Dot V2 R3.2 source derivative from ART Duet V9; see UPSTREAM.md. Apache-2.0.
+# Modified ART Dot V2 R4.2 generic source derivative from ART Duet V9; see UPSTREAM.md. Apache-2.0.
 """A private attempt is bound to a run and may publish once, after both processes exit."""
 from pathlib import Path
-import os,json,hashlib,secrets,re
+import os,json,hashlib,secrets,re,stat
 from .. import runs as RU
 from .durability import blocked,current
 from .workflow_policy import VERSION
@@ -39,6 +39,38 @@ def complete(r):
     return (r.get('workflow_policy_version')==VERSION and r.get('status')=='passed' and not any(r.get(k) for k in ('more_to_do','unread','carried','left_out','review','teaching'))
             and e.get('native_working') is True and bool(re.fullmatch('[0-9a-f]{64}',e.get('decision_sha',''))) and e.get('of',0)>=10 and e.get('score')==e['of']==len(e['qs'])==len(e['hits'])==len(e['cids'])
             and all(x is True for x in e['hits']) and e['old_kept']==e['old_of'])
+
+def learning_evidence(d,record):
+    """Presentation of actual working mastery, not export certification."""
+    d=Path(d)
+    require(complete(record) and not blocked(d),'working mastery incomplete')
+    ptr=current(d);require(ptr and ptr['chapter']==record['number'] and ptr['state']==record['state'],'mastery pointer mismatch')
+    state=d/ptr['state'];snap=read(state/'record.snapshot');guards=read(state/'protected.json')
+    # Snapshot preceded the final status/pass annotation but contains the actual
+    # native score, complete exam packet digest and protected bank at exact state.
+    require(not guards['out'] and not snap.get('carried') and not snap.get('review') and not snap.get('unread'),'mastery retention pending')
+    require(snap.get('exams')==record['exams'] and snap.get('changed_weights')==record['changed_weights'],'mastery snapshot mismatch')
+    require(snap.get('held')==snap.get('protected')==record['held']==record['protected']==len(guards['rows']),'mastery retained roster mismatch')
+    e=record['exams'][-1]
+    require(record['passed']==dict(exam=len(record['exams']),score=e['score'],of=e['of'],state=ptr['state']),'mastery pass annotation mismatch')
+    path=d/f"ch{record['number']:02d}/record.json"
+    require(read(path)==record and not blocked(d),'mastery record changed')
+    return dict(pointer=sha(d/'latest.json'),record=sha(path),state=ptr['state'],exam=e['decision_sha'])
+
+def freeze_learning(d,record):
+    """Small immutable pass receipt; no duplicate model serialization."""
+    d=Path(d);evidence=learning_evidence(d,record);path=d/f"ch{record['number']:02d}/learning-pass.json"
+    if path.exists():require(read(path)==evidence,'mastery receipt mismatch')
+    else:atomic(path,evidence)
+    return evidence
+
+def learning_passed(d,record):
+    try:
+        evidence=learning_evidence(d,record)
+        path=Path(d)/f"ch{record['number']:02d}/learning-pass.json"
+        if path.exists():return read(path)==evidence
+        return False
+    except (ValueError,OSError,KeyError,IndexError,TypeError,AttributeError):return False
 
 def binding(d):
     latest=current(d);require(latest)
@@ -93,11 +125,38 @@ def identities(d,a,folder,scope):
     return digest(dict(inputs={str(q.relative_to(d)):stamp(q) for q in paths},
                        model={q.name:stamp(q) for q in folder.iterdir()}))
 
-def verification(d):
-    if blocked(d):return "unavailable"
+def checkpoint_in_progress(d,st=None):
+    """Presentation only. A pending marker never grants resume, download or publication."""
+    from .. import jobs
     d=Path(d)
     try:
-        st=read(d/'status.json')
+        st=read(d/'status.json') if st is None else st
+        marker=d/'v2.quarantine'
+        before=marker.lstat()
+        if not stat.S_ISREG(before.st_mode):return False
+        content=marker.read_bytes()
+        after=marker.lstat()
+        def stamp(x):return (x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns,x.st_ctime_ns)
+        if not stat.S_ISREG(after.st_mode) or stamp(after)!=stamp(before):return False
+        lease=read(d/'worker-identity.json')
+        if type(lease)is not dict or set(lease)!={'pid','start'}:return False
+        pid=lease.get("pid");start=lease.get("start")
+        return (st.get("state")=="running" and type(pid)is int and pid>1 and st.get("pid")==pid
+                and type(start) in (int,str) and bool(start)
+                and content==b"pending"
+                and jobs.running_identity(d.name,st) is True
+                and jobs.pid_start(pid)==start)
+    except (OSError,ValueError,TypeError,AttributeError,KeyError):return False
+
+def verification(d,st=None):
+    d=Path(d)
+    if blocked(d):
+        if checkpoint_in_progress(d,st):return "checkpointing"
+        # Atomic promotion may remove the marker between the two reads.
+        # Only presentation can fall through; authorization gates are unchanged.
+        if blocked(d):return "unavailable"
+    try:
+        st=read(d/'status.json') if st is None else st
         if st.get('state')=='done':
             if certified(d):return 'verified'
             if st.get('certified') or (d/'certified.json').exists():return 'unavailable'
