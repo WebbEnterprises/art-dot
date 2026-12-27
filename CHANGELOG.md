@@ -2,6 +2,13 @@
 
 Dates are UTC. Hosted releases and source-only packages are distinguished from private experiment results.
 
+## 2026-12-27 — V2 R4.2 generic checkpoint and memory repair
+
+- Use a verified finite cgroup-v2 memory bound, reclaimable inactive-file cache for working-set reserve, and separate finite total-memory and host reserve guards. Keep the original finite fallback when no verified cgroup limit exists and fail closed if required telemetry is lost. Verification failures expose generic reasons.
+- Classify the exact live-worker pending checkpoint marker as neutral **Verifying checkpoint**, not a failed lesson. The pending marker is presentation only and cannot authorize resume, publication or download. Stale, malformed or changed markers remain unavailable.
+- A complete fresh exam with full retained meanings and no unresolved work records a durable learning-pass receipt and freezes lesson timing and repaired count before final audit. Native and cold verification and download remain separate gates. No implicit or run-specific historical receipt exception exists in this public derivative.
+- The compatible-host repair was reviewed with eleven regression checks; this public derivative adds model-free pure-source regression tests. These are not native training, generalization, or model-performance results. Experimental geometry/reviewer controls remain off by default. V1 and historical source attribution remain unchanged.
+
 ## 2026-12-27 — V2 R3.2 source-only candidate
 
 - Add separate V2 source while preserving V1. Strict 100% fresh mastery requires all prior meanings held, current policy evidence and no unresolved work. Legacy incomplete passes cannot qualify.
